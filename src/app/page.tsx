@@ -1,25 +1,33 @@
 'use client';
 
-import {useEffect, useMemo, useRef, useState} from "react";
+import React, {useCallback, useEffect, useMemo, useRef, useState} from "react";
 import {
     decodeFilterFromUrl,
     deleteView,
     encodeFilterToUrl,
-    fetchProducts,
     getSavedViews,
     saveView
 } from "./utils/api";
-import type {Product} from "./types/product";
-import type {ProductQuery} from "./types/query-engine/product";
 import type {InternalFilterValue, InternalQuerySort} from "./types/query-engine/common";
+import type {ProductQuery} from "./types/query-engine/product";
 import { AttributeFieldType } from "./enums/attribute";
 import ColumnSelector from "./components/ColumnSelector";
 import FilterBuilder from "./components/FilterBuilder";
 import SavedViews from "./components/SavedViews";
 import ProductTable from "./components/ProductTable";
 import PaginationControls from "./components/PaginationControls";
+import FilterPresets from "./components/FilterPresets";
 import type { FilterRule } from "./types/ui";
+import type { FilterPreset } from "./constants/filterPresets";
 import { useAttributeMap, ensureAttributeKeys } from "./state/attributeStore";
+import { useProducts } from "./hooks/useProducts";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { ErrorBoundary, useErrorHandler } from "./components/ErrorBoundary";
+import { useErrorNotification, useCommonErrorNotifications } from "./hooks/useErrorNotification";
 
 const DEFAULT_LIMIT = 100;
 
@@ -74,21 +82,53 @@ function buildQuery(filterRules: FilterRule[], searchSku: string, offset: number
 }
 
 
-export default function Home() {
+const Home = React.memo(() => {
     const [columns, setColumns] = useState<string[]>(["name", "brand"]);
+    const [attributesLoaded, setAttributesLoaded] = useState(false);
     const [rules, setRules] = useState<FilterRule[]>([]);
     const [searchSku, setSearchSku] = useState("");
-    const [products, setProducts] = useState<Product[]>([]);
-    const [total, setTotal] = useState(0);
     const [offset, setOffset] = useState(0);
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState<string | null>(null);
     const [sort, setSort] = useState<InternalQuerySort | undefined>(undefined);
-    const listRef = useRef<HTMLDivElement | null>(null);
+    const [saveDialogOpen, setSaveDialogOpen] = useState(false);
+    const [viewName, setViewName] = useState("");
+    const listRef = useRef<HTMLDivElement>(null!);
 
     const limit = DEFAULT_LIMIT;
-
     const attributeMap = useAttributeMap();
+    const { notifyError, notifySuccess } = useErrorNotification();
+    const { notifyNetworkError, notifyServerError } = useCommonErrorNotifications();
+
+    // Build query for React Query
+    const query = useMemo(() => 
+        buildQuery(rules, searchSku, offset, limit, sort), 
+        [rules, searchSku, offset, limit, sort]
+    );
+
+    // Use React Query for data fetching
+    const { data, isLoading, error, isError } = useProducts({ 
+        query,
+        onError: (error) => {
+            const message = error.message.toLowerCase();
+            
+            if (message.includes('network') || message.includes('fetch failed')) {
+                notifyNetworkError();
+            } else if (message.includes('500') || message.includes('server')) {
+                notifyServerError();
+            } else {
+                notifyError(error, {
+                    description: 'Failed to load products. Please try again.',
+                    action: {
+                        label: 'Retry',
+                        onClick: () => window.location.reload(),
+                    }
+                });
+            }
+        }
+    });
+
+    // Extract products and total from React Query result
+    const products = data?.data || [];
+    const total = data?.total || 0;
 
     // Ensure attribute metadata for selected columns and referenced rule keys
     useEffect(() => {
@@ -96,8 +136,15 @@ export default function Home() {
             ...columns,
             ...rules.map((r) => r.key).filter((k): k is string => Boolean(k))
         ]));
-        void ensureAttributeKeys(keys);
+        ensureAttributeKeys(keys).then(() => {
+            setAttributesLoaded(true);
+        }).catch(console.error);
     }, [columns, rules]);
+
+    // Eagerly load default attributes on mount
+    useEffect(() => {
+        ensureAttributeKeys(["name", "brand"]).catch(console.error);
+    }, []);
 
     // Initialize from URL state
     useEffect(() => {
@@ -136,6 +183,16 @@ export default function Home() {
         if (state.sort) setSort(state.sort);
     }, []);
 
+    // Update URL when query changes
+    useEffect(() => {
+        if (query.filter || query.sort) {
+            const params = new URLSearchParams(window.location.search);
+            encodeFilterToUrl(query.filter || {}, columns, params, sort);
+            const url = `${window.location.pathname}?${params.toString()}`;
+            window.history.replaceState({}, "", url);
+        }
+    }, [query, columns, sort]);
+
     const keyToName = useMemo(() => {
         const map: Record<string, string> = {};
         for (const k of columns) {
@@ -144,6 +201,7 @@ export default function Home() {
         }
         return map;
     }, [attributeMap, columns]);
+    
     const keyToType = useMemo(() => {
         const map: Record<string, AttributeFieldType> = {};
         for (const k of columns) {
@@ -153,166 +211,306 @@ export default function Home() {
         return map;
     }, [attributeMap, columns]);
 
-    async function fetchData(overrideOffset?: number) {
-        setLoading(true);
-        setError(null);
-        const useOffset = overrideOffset ?? offset;
-        try {
-            const query = buildQuery(rules, searchSku, useOffset, limit, sort);
-            const res = await fetchProducts(query);
-            setProducts(res.data);
-            setTotal(res.total);
-            setOffset(useOffset);
-            // update URL for shareable state
-            const params = new URLSearchParams(window.location.search);
-            encodeFilterToUrl(query.filter || {}, columns, params, sort);
-            const url = `${window.location.pathname}?${params.toString()}`;
-            window.history.replaceState({}, "", url);
-        } catch (e: unknown) {
-            console.error(e);
-            const msg = e && typeof e === "object" && "message" in e ? String((e as {
-                message?: unknown
-            }).message) : "Failed to load products";
-            setError(msg);
-        } finally {
-            setLoading(false);
-        }
-    }
+    const totalPages = useMemo(() => Math.ceil(total / limit) || 1, [total, limit]);
+    const currentPage = useMemo(() => Math.floor(offset / limit) + 1, [offset, limit]);
 
-    useEffect(() => {
-        // initial load
-        void fetchData(0);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
+    const addRule = useCallback(() => {
+        setRules((prevRules) => [...prevRules, {key: "", operator: "$eq", value: ""}]);
     }, []);
 
-
-    const totalPages = Math.ceil(total / limit) || 1;
-    const currentPage = Math.floor(offset / limit) + 1;
-
-    function addRule() {
-        setRules((prevRules) => [...prevRules, {key: "", operator: "$eq", value: ""}]);
-    }
-
-    function updateRule(idx: number, patch: Partial<FilterRule>) {
+    const updateRule = useCallback((idx: number, patch: Partial<FilterRule>) => {
         setRules((prevRules) => prevRules.map((rule, i) => (i === idx ? {...rule, ...patch} : rule)));
-    }
+    }, []);
 
-    function removeRule(idx: number) {
+    const removeRule = useCallback((idx: number) => {
         setRules((prevRules) => prevRules.filter((_, i) => i !== idx));
-    }
+    }, []);
 
-    function toggleColumn(key: string) {
+    const toggleColumn = useCallback((key: string) => {
         setColumns((prevColumns) => (prevColumns.includes(key) ? prevColumns.filter((x) => x !== key) : [...prevColumns, key]));
-    }
+    }, []);
 
-    function resetFilters() {
+    const resetFilters = useCallback(() => {
         setRules([]);
         setSearchSku("");
         setOffset(0);
-    }
+    }, []);
 
-    function saveCurrentView() {
-        const name = prompt("Name this view:");
-        if (!name) return;
-        const query = buildQuery(rules, searchSku, offset, limit);
-        saveView({name, filter: query.filter || {}, columns});
-    }
+    const handleOpenSaveDialog = useCallback(() => {
+        setSaveDialogOpen(true);
+        setViewName("");
+    }, []);
 
-    const savedViews = getSavedViews();
+    const handleSaveView = useCallback(async () => {
+        if (!viewName.trim()) return;
+        
+        try {
+            const query = buildQuery(rules, searchSku, offset, limit);
+            await saveView({name: viewName.trim(), filter: query.filter || {}, columns});
+            
+            setSaveDialogOpen(false);
+            setViewName("");
+            
+            notifySuccess('View saved successfully', {
+                description: `"${viewName.trim()}" has been saved to your views.`,
+            });
+            
+            // Refresh the page to show the new saved view
+            setTimeout(() => window.location.reload(), 1000);
+        } catch (error) {
+            notifyError(error instanceof Error ? error : new Error('Failed to save view'), {
+                description: 'Could not save your view. Please try again.',
+                action: {
+                    label: 'Retry',
+                    onClick: () => handleSaveView(),
+                }
+            });
+        }
+    }, [viewName, rules, searchSku, offset, limit, columns, notifySuccess, notifyError]);
+
+    const handleCancelSave = useCallback(() => {
+        setSaveDialogOpen(false);
+        setViewName("");
+    }, []);
+
+    const applyPreset = useCallback((preset: FilterPreset) => {
+        setRules(preset.rules);
+        setSearchSku(preset.searchSku || "");
+        setColumns(preset.columns || ["name", "brand"]);
+        setOffset(0);
+    }, []);
+
+    const handlePrevPage = useCallback(() => {
+        const next = Math.max(0, offset - limit);
+        setOffset(next);
+    }, [offset, limit]);
+
+    const handleNextPage = useCallback(() => {
+        const next = offset + limit;
+        setOffset(next);
+    }, [offset, limit]);
+
+    const handleRemoveColumn = useCallback((key: string) => {
+        setColumns((prev) => prev.filter((x) => x !== key));
+    }, []);
+
+    const handleChangeSort = useCallback((s: InternalQuerySort | undefined) => {
+        setSort(s);
+    }, []);
+
+    const savedViews = useMemo(() => getSavedViews(), []);
 
     return (
-        <main>
-            <h1 className="text-2xl font-bold mb-4">Trustana Product Explorer</h1>
+        <div className="container mx-auto p-6 space-y-6">
+            <div className="mb-8">
+                <h1 className="text-3xl font-bold tracking-tight">Trustana Product Explorer</h1>
+                <p className="text-muted-foreground">Filter and explore product data with advanced query capabilities</p>
+            </div>
 
-            <section className="mb-4 grid grid-cols-1 gap-4">
-                <div className="flex flex-wrap items-end gap-2">
-                    <div>
-                        <label htmlFor="search_sku" className="block text-sm">Search SKU</label>
-                        <input id="search_sku" value={searchSku} onChange={(e) => {
-                            setSearchSku(e.target.value);
-                            setOffset(0);
-                        }} placeholder="e.g. ABC" className="border rounded px-2 py-1 text-white"/>
-                    </div>
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div className="lg:col-span-1 space-y-6">
+                    <ErrorBoundary level="section" resetKeys={[searchSku]}>
+                        <Card>
+                            <CardHeader>
+                                <CardTitle className="text-lg">Quick Filters</CardTitle>
+                            </CardHeader>
+                            <CardContent className="space-y-4">
+                                <ErrorBoundary level="component">
+                                    <FilterPresets onApplyPreset={applyPreset} />
+                                </ErrorBoundary>
+                                
+                                <div className="space-y-2">
+                                    <Label htmlFor="search_sku">Search SKU</Label>
+                                    <Input 
+                                        id="search_sku" 
+                                        value={searchSku} 
+                                        onChange={(e) => {
+                                            setSearchSku(e.target.value);
+                                            setOffset(0);
+                                        }} 
+                                        placeholder="e.g. ABC123" 
+                                    />
+                                </div>
+                            </CardContent>
+                        </Card>
+                    </ErrorBoundary>
+
+                    <ErrorBoundary level="section" resetKeys={[rules.length]}>
+                        <Card>
+                            <CardHeader>
+                                <CardTitle className="text-lg">Advanced Filters</CardTitle>
+                                <CardDescription>Build complex filter expressions</CardDescription>
+                            </CardHeader>
+                            <CardContent className="space-y-4">
+                                <ErrorBoundary level="component" resetKeys={[rules]}>
+                                    <FilterBuilder
+                                        rules={rules}
+                                        onAddRule={addRule}
+                                        onUpdateRule={updateRule}
+                                        onRemoveRule={removeRule}
+                                    />
+                                </ErrorBoundary>
+                                
+                                <div className="flex gap-2 pt-2 border-t">
+                                    <Button onClick={resetFilters} variant="outline" size="sm">
+                                        Reset All Filters
+                                    </Button>
+                                    <Button onClick={handleOpenSaveDialog} variant="outline" size="sm">
+                                        Save Current View
+                                    </Button>
+                                </div>
+                            </CardContent>
+                        </Card>
+                    </ErrorBoundary>
+
+                    <ErrorBoundary level="section" resetKeys={[columns]}>
+                        <Card>
+                            <CardHeader>
+                                <CardTitle className="text-lg">Column Configuration</CardTitle>
+                                <CardDescription>Select which product attributes to display</CardDescription>
+                            </CardHeader>
+                            <CardContent>
+                                <ColumnSelector columns={columns} onToggleColumn={toggleColumn} />
+                            </CardContent>
+                        </Card>
+                    </ErrorBoundary>
+
+                    {savedViews.length > 0 && (
+                        <ErrorBoundary level="section" resetKeys={[savedViews.length]}>
+                            <Card>
+                                <CardHeader>
+                                    <CardTitle className="text-lg">Saved Views</CardTitle>
+                                    <CardDescription>Quickly load previously saved filter configurations</CardDescription>
+                                </CardHeader>
+                                <CardContent>
+                                    <SavedViews
+                                        views={savedViews}
+                                        onApply={(v) => {
+                                            setRules(() => {
+                                                const attr = v.filter?.attributes as Record<string, InternalFilterValue> | undefined;
+                                                const rr: FilterRule[] = [];
+                                                if (attr) {
+                                                    for (const [k, fv] of Object.entries(attr)) {
+                                                        const ops = Object.keys(fv) as (keyof InternalFilterValue)[];
+                                                        if (ops.length > 0) {
+                                                            const op = ops[0] as FilterRule["operator"];
+                                                            const val = (fv as InternalFilterValue)[op];
+                                                            rr.push({ key: k, operator: op, value: String(val as string | number | boolean | null) });
+                                                        }
+                                                    }
+                                                }
+                                                setColumns(v.columns);
+                                                const sku = v.filter?.skuId;
+                                                if (sku && typeof sku === "object" && "$regex" in sku) {
+                                                    setSearchSku(sku.$regex as string);
+                                                } else {
+                                                    setSearchSku("");
+                                                }
+                                                setOffset(0);
+                                                return rr;
+                                            });
+                                        }}
+                                        onDelete={(name) => { deleteView(name); location.reload(); }}
+                                    />
+                                </CardContent>
+                            </Card>
+                        </ErrorBoundary>
+                    )}
                 </div>
 
-                <FilterBuilder
-                    rules={rules}
-                    onAddRule={addRule}
-                    onUpdateRule={updateRule}
-                    onRemoveRule={removeRule}
-                />
+                <div className="lg:col-span-2 space-y-6">
+                    <ErrorBoundary level="section" resetKeys={[query, offset, sort]}>
+                        <Card>
+                            <CardHeader>
+                                <CardTitle className="text-lg">Product Results</CardTitle>
+                                <CardDescription>
+                                    {isLoading ? "Loading..." : `Showing ${products.length} of ${total} products`}
+                                </CardDescription>
+                            </CardHeader>
+                            <CardContent className="p-0">
+                                <ProductTable
+                                    listRef={listRef}
+                                    error={isError ? String(error) : null}
+                                    loading={isLoading}
+                                    products={products}
+                                    columns={columns}
+                                    keyToName={keyToName}
+                                    keyToType={keyToType}
+                                    offset={offset}
+                                    onRemoveColumn={handleRemoveColumn}
+                                    sort={sort}
+                                    onChangeSort={handleChangeSort}
+                                />
+                            </CardContent>
+                        </Card>
+                    </ErrorBoundary>
 
-                <ColumnSelector columns={columns} onToggleColumn={toggleColumn} />
-
-                <div className="flex flex-wrap items-center gap-2">
-                    <button onClick={() => { void fetchData(0); }} className="px-3 py-2 bg-black text-white rounded">Apply</button>
-                    <button onClick={resetFilters} className="px-3 py-2 border rounded">Reset</button>
-                    <button onClick={saveCurrentView} className="px-3 py-2 border rounded">Save View</button>
+                    <ErrorBoundary level="component" resetKeys={[offset, total]}>
+                        <PaginationControls
+                            offset={offset}
+                            total={total}
+                            limit={limit}
+                            currentPage={currentPage}
+                            totalPages={totalPages}
+                            onPrev={handlePrevPage}
+                            onNext={handleNextPage}
+                        />
+                    </ErrorBoundary>
                 </div>
+            </div>
 
-                <SavedViews
-                    views={savedViews}
-                    onApply={(v) => {
-                        setRules(() => {
-                            const attr = v.filter?.attributes as Record<string, InternalFilterValue> | undefined;
-                            const rr: FilterRule[] = [];
-                            if (attr) {
-                                for (const [k, fv] of Object.entries(attr)) {
-                                    const ops = Object.keys(fv) as (keyof InternalFilterValue)[];
-                                    if (ops.length > 0) {
-                                        const op = ops[0] as FilterRule["operator"];
-                                        const val = (fv as InternalFilterValue)[op];
-                                        rr.push({ key: k, operator: op, value: String(val as string | number | boolean | null) });
+            {/* Save View Dialog */}
+            <Dialog open={saveDialogOpen} onOpenChange={setSaveDialogOpen}>
+                <DialogContent className="sm:max-w-md">
+                    <DialogHeader>
+                        <DialogTitle>Save Current View</DialogTitle>
+                        <DialogDescription>
+                            Give your current filter configuration a name so you can easily access it later.
+                        </DialogDescription>
+                    </DialogHeader>
+                    <div className="space-y-4 py-4">
+                        <div className="space-y-2">
+                            <Label htmlFor="view-name">View Name</Label>
+                            <Input
+                                id="view-name"
+                                placeholder="e.g. High Value Products"
+                                value={viewName}
+                                onChange={(e) => setViewName(e.target.value)}
+                                onKeyDown={(e) => {
+                                    if (e.key === 'Enter' && viewName.trim()) {
+                                        handleSaveView();
                                     }
-                                }
-                            }
-                            setColumns(v.columns);
-                            const sku = v.filter?.skuId;
-                            if (sku && typeof sku === "object" && "$regex" in sku) {
-                                setSearchSku(sku.$regex as string);
-                            } else {
-                                setSearchSku("");
-                            }
-                            setOffset(0);
-                            return rr;
-                        });
-                    }}
-                    onDelete={(name) => { deleteView(name); location.reload(); }}
-                />
-            </section>
-
-            <ProductTable
-                listRef={listRef}
-                error={error}
-                loading={loading}
-                products={products}
-                columns={columns}
-                keyToName={keyToName}
-                keyToType={keyToType}
-                offset={offset}
-                onRemoveColumn={(key) => setColumns((prev) => prev.filter((x) => x !== key))}
-                sort={sort}
-                onChangeSort={(s) => {
-                    setSort(s);
-                    void fetchData(offset);
-                }}
-            />
-
-            <PaginationControls
-                offset={offset}
-                total={total}
-                limit={limit}
-                currentPage={currentPage}
-                totalPages={totalPages}
-                onPrev={() => {
-                    const next = Math.max(0, offset - limit);
-                    void fetchData(next);
-                }}
-                onNext={() => {
-                    const next = offset + limit;
-                    void fetchData(next);
-                }}
-            />
-        </main>
+                                    if (e.key === 'Escape') {
+                                        handleCancelSave();
+                                    }
+                                }}
+                                autoFocus
+                            />
+                        </div>
+                        
+                        <div className="text-sm text-muted-foreground space-y-1">
+                            <p>This will save:</p>
+                            <ul className="ml-4 space-y-1 list-disc">
+                                <li>{rules.length} filter rule{rules.length !== 1 ? 's' : ''}</li>
+                                {searchSku && <li>SKU search: "{searchSku}"</li>}
+                                <li>{columns.length} selected column{columns.length !== 1 ? 's' : ''}</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <DialogFooter className="flex gap-2">
+                        <Button variant="outline" onClick={handleCancelSave}>
+                            Cancel
+                        </Button>
+                        <Button onClick={handleSaveView} disabled={!viewName.trim()}>
+                            Save View
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+        </div>
     );
-}
+});
+
+Home.displayName = "Home";
+
+export default Home;

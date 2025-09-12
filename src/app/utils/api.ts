@@ -14,7 +14,7 @@ function withTrace(init?: RequestInit): RequestInit {
     const headers = new Headers(init?.headers);
     try {
         headers.set("x-trace-id", crypto.randomUUID());
-    } catch (e) {
+    } catch (_) {
         // ignore if crypto unsupported
     }
     return {
@@ -33,7 +33,7 @@ async function handleResponse<T>(res: Response): Promise<T> {
             } catch {
                 details = text;
             }
-        } catch (err) {
+        } catch (_) {
             // swallow parse errors, keep details undefined
             details = undefined;
         }
@@ -108,7 +108,7 @@ function readViewsMap(): SavedViewMap {
             return parsed as SavedViewMap;
         }
         return {};
-    } catch (e) {
+    } catch (_) {
         return {};
     }
 }

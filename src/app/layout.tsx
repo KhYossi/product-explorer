@@ -2,7 +2,9 @@ import type {Metadata} from "next";
 import {Geist, Geist_Mono} from "next/font/google";
 import "./globals.css";
 import Vitals from "./components/Vitals";
-import {ErrorBoundary} from "./components/ErrorBoundary";
+import ClientErrorBoundary from "./components/ClientErrorBoundary";
+import QueryProvider from "./providers/QueryProvider";
+import { Toaster } from "sonner";
 
 const geistSans = Geist({
     variable: "--font-geist-sans",
@@ -28,11 +30,23 @@ export default function RootLayout({children}: Readonly<{
             className={`${geistSans.variable} ${geistMono.variable} antialiased`}
         >
         <Vitals/>
-        <div className="container mx-auto p-4">
-            <ErrorBoundary>
-                {children}
-            </ErrorBoundary>
-        </div>
+        <QueryProvider>
+              <ClientErrorBoundary>
+                  {children}
+              </ClientErrorBoundary>
+              <Toaster 
+                position="top-right"
+                expand={false}
+                richColors
+                closeButton
+                toastOptions={{
+                  duration: 5000,
+                  style: {
+                    fontSize: '14px',
+                  },
+                }}
+              />
+        </QueryProvider>
         </body>
         </html>
     );

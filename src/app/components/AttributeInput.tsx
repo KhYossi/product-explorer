@@ -27,7 +27,7 @@ export default function AttributeInput({ value, onChange }: Props) {
                 if (!aborted) {
                     setOptions(items.map((a) => ({ key: a.key, name: a.name })));
                 }
-            } catch (e) {
+            } catch (_) {
                 // errors handled by fetchWithRetry; surface no options on failure
                 if (!aborted) setOptions([]);
             }
