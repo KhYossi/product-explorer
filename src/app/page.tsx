@@ -1,29 +1,39 @@
 'use client';
 
-import {useCallback, useEffect, useMemo, useRef, useState} from "react";
+import {useEffect, useMemo, useRef, useState} from "react";
 import {
     decodeFilterFromUrl,
     deleteView,
     encodeFilterToUrl,
-    fetchAttributes,
     fetchProducts,
     getSavedViews,
     saveView
 } from "./utils/api";
 import type {Product} from "./types/product";
-import type {SupplierAttribute} from "./types/attribute";
 import type {ProductQuery} from "./types/query-engine/product";
-import type {InternalFilterValue} from "./types/query-engine/common";
+import type {InternalFilterValue, InternalQuerySort} from "./types/query-engine/common";
+import { AttributeFieldType } from "./enums/attribute";
+import ColumnSelector from "./components/ColumnSelector";
+import FilterBuilder from "./components/FilterBuilder";
+import SavedViews from "./components/SavedViews";
+import ProductTable from "./components/ProductTable";
+import PaginationControls from "./components/PaginationControls";
+import type { FilterRule } from "./types/ui";
+import { useAttributeMap, ensureAttributeKeys } from "./state/attributeStore";
 
 const DEFAULT_LIMIT = 100;
 
-type FilterRule = {
-    key: string; // field name: skuId or attribute key under attributes
-    operator: "$eq" | "$regex" | "$gt" | "$gte" | "$lt" | "$lte";
-    value: string;
-};
 
-function buildQuery(filterRules: FilterRule[], searchSku: string, offset: number, limit: number): ProductQuery {
+function parsePrimitive(input: string): string | number | boolean | null {
+    const trimmed = input.trim();
+    if (/^(true|false)$/i.test(trimmed)) return trimmed.toLowerCase() === "true";
+    if (/^null$/i.test(trimmed)) return null;
+    const num = Number(trimmed);
+    if (!Number.isNaN(num) && trimmed !== "") return num;
+    return trimmed;
+}
+
+function buildQuery(filterRules: FilterRule[], searchSku: string, offset: number, limit: number, sort?: InternalQuerySort): ProductQuery {
     const filter: ProductQuery["filter"] = {};
 
     if (searchSku) {
@@ -34,13 +44,23 @@ function buildQuery(filterRules: FilterRule[], searchSku: string, offset: number
     const attributesFilter: Record<string, InternalFilterValue> = {};
     for (const rule of filterRules) {
         if (!rule.key) continue;
-        // operators map to values; try to coerce numeric when operator is numeric
-        let val: string | number = rule.value;
-        if (["$gt", "$gte", "$lt", "$lte"].includes(rule.operator)) {
+        const op = rule.operator;
+        let val: unknown = rule.value;
+        if (["$gt", "$gte", "$lt", "$lte"].includes(op)) {
             const num = Number(rule.value);
             if (!Number.isNaN(num)) val = num;
+        } else if (op === "$in") {
+            const parts = rule.value.split(",").map((s) => s.trim()).filter(Boolean).map(parsePrimitive);
+            val = parts as (string | number | boolean | null)[];
+        } else if (op === "$exists") {
+            const t = rule.value.trim().toLowerCase();
+            val = t === "true" || t === "1" || t === "yes";
+        } else if (op === "$eq" || op === "$ne") {
+            val = parsePrimitive(rule.value);
+        } else if (op === "$regex") {
+            val = rule.value;
         }
-        attributesFilter[rule.key] = {[rule.operator]: val} as InternalFilterValue;
+        attributesFilter[rule.key] = {[op]: val} as InternalFilterValue;
     }
     if (Object.keys(attributesFilter).length) {
         filter.attributes = attributesFilter;
@@ -48,31 +68,13 @@ function buildQuery(filterRules: FilterRule[], searchSku: string, offset: number
 
     return {
         filter: Object.keys(filter).length ? filter : undefined,
+        sort,
         pagination: {offset, limit},
     };
 }
 
-function formatCell(val: unknown): string {
-    if (val == null) return "";
-    if (Array.isArray(val)) return val.map((v) => String(v)).join(", ");
-    if (typeof val === "object") {
-        const obj = val as Record<string, unknown>;
-        if ("value" in obj || "unit" in obj) {
-            const v = obj.value ?? "";
-            const u = obj.unit ?? "";
-            return String(v) + (u ? ` ${String(u)}` : "");
-        }
-        try {
-            return JSON.stringify(val);
-        } catch {
-            return String(val as unknown as string);
-        }
-    }
-    return String(val);
-}
 
 export default function Home() {
-    const [attributes, setAttributes] = useState<SupplierAttribute[]>([]);
     const [columns, setColumns] = useState<string[]>(["name", "brand"]);
     const [rules, setRules] = useState<FilterRule[]>([]);
     const [searchSku, setSearchSku] = useState("");
@@ -81,23 +83,21 @@ export default function Home() {
     const [offset, setOffset] = useState(0);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
-    const [hasMore, setHasMore] = useState(false);
+    const [sort, setSort] = useState<InternalQuerySort | undefined>(undefined);
     const listRef = useRef<HTMLDivElement | null>(null);
 
     const limit = DEFAULT_LIMIT;
 
-    // Load attributes (only first 300 for UI)
+    const attributeMap = useAttributeMap();
+
+    // Ensure attribute metadata for selected columns and referenced rule keys
     useEffect(() => {
-        let aborted = false;
-        fetchAttributes({pagination: {offset: 0, limit: 300}})
-            .then((res) => {
-                if (!aborted) setAttributes(res.data);
-            })
-            .catch((e) => console.error(e));
-        return () => {
-            aborted = true;
-        };
-    }, []);
+        const keys = Array.from(new Set([
+            ...columns,
+            ...rules.map((r) => r.key).filter((k): k is string => Boolean(k))
+        ]));
+        void ensureAttributeKeys(keys);
+    }, [columns, rules]);
 
     // Initialize from URL state
     useEffect(() => {
@@ -111,71 +111,63 @@ export default function Home() {
                     const ops = Object.keys(v) as (keyof InternalFilterValue)[];
                     if (ops.length > 0) {
                         const op = ops[0] as FilterRule["operator"];
-                        const value = (v as InternalFilterValue)[op];
+                        const raw = (v as InternalFilterValue)[op];
+                        let value: string = "";
+                        if (op === "$in" && Array.isArray(raw)) {
+                            value = raw.map((x) => String(x as string | number | boolean | null)).join(",");
+                        } else {
+                            value = String(raw as string | number | boolean | null);
+                        }
                         initRules.push({
                             key: k,
                             operator: op,
-                            value: String(value as string | number | boolean | null)
+                            value,
                         });
                     }
                 }
             }
             setRules(initRules);
             const sku = state.filter.skuId;
-            if (sku && typeof sku === "object" && "$regex" in sku && typeof (sku as InternalFilterValue).$regex === "string") {
-                setSearchSku((sku as InternalFilterValue).$regex as string);
+            if (sku && typeof sku === "object" && "$regex" in sku) {
+                setSearchSku(sku.$regex as string);
             }
         }
         if (state.columns) setColumns(state.columns);
+        if (state.sort) setSort(state.sort);
     }, []);
 
-    const availableAttributeKeys = useMemo(() => attributes.map((a) => a.key), [attributes]);
     const keyToName = useMemo(() => {
         const map: Record<string, string> = {};
-        for (const a of attributes) map[a.key] = a.name;
+        for (const k of columns) {
+            const a = attributeMap[k];
+            if (a) map[k] = a.name;
+        }
         return map;
-    }, [attributes]);
+    }, [attributeMap, columns]);
+    const keyToType = useMemo(() => {
+        const map: Record<string, AttributeFieldType> = {};
+        for (const k of columns) {
+            const a = attributeMap[k];
+            if (a) map[k] = a.type;
+        }
+        return map;
+    }, [attributeMap, columns]);
 
-    const fetchData = useCallback(async () => {
+    async function fetchData(overrideOffset?: number) {
         setLoading(true);
         setError(null);
+        const useOffset = overrideOffset ?? offset;
         try {
-            const query = buildQuery(rules, searchSku, offset, limit);
+            const query = buildQuery(rules, searchSku, useOffset, limit, sort);
             const res = await fetchProducts(query);
             setProducts(res.data);
             setTotal(res.total);
-            setHasMore(res.pagination?.hasMore ?? (offset + limit < res.total));
+            setOffset(useOffset);
             // update URL for shareable state
             const params = new URLSearchParams(window.location.search);
-            encodeFilterToUrl(query.filter || {}, columns, params);
+            encodeFilterToUrl(query.filter || {}, columns, params, sort);
             const url = `${window.location.pathname}?${params.toString()}`;
             window.history.replaceState({}, "", url);
-        } catch (e: unknown) {
-            console.error(e);
-            const msg = e && typeof e === "object" && "message" in e ? String((e as {
-                message?: unknown
-            }).message) : "Failed to load products";
-            setError(msg);
-        } finally {
-            setLoading(false);
-        }
-    }, [rules, searchSku, offset, limit, columns]);
-
-    useEffect(() => {
-        fetchData();
-    }, [fetchData]);
-
-    async function loadMore() {
-        if (loading || !hasMore) return;
-        setLoading(true);
-        setError(null);
-        try {
-            const nextOffset = products.length;
-            const query = buildQuery(rules, searchSku, nextOffset, limit);
-            const res = await fetchProducts(query);
-            setProducts((prev) => [...prev, ...res.data]);
-            setTotal(res.total);
-            setHasMore(res.pagination?.hasMore ?? (nextOffset + res.data.length < res.total));
         } catch (e: unknown) {
             console.error(e);
             const msg = e && typeof e === "object" && "message" in e ? String((e as {
@@ -188,19 +180,11 @@ export default function Home() {
     }
 
     useEffect(() => {
-        const el = listRef.current;
-        if (!el) return;
-        const onScroll = () => {
-            const threshold = 200;
-            if (el.scrollTop + el.clientHeight >= el.scrollHeight - threshold) {
-                void loadMore();
-            }
-        };
-        el.addEventListener("scroll", onScroll);
-        return () => {
-            el.removeEventListener("scroll", onScroll);
-        };
-    }, [listRef, loadMore]);
+        // initial load
+        void fetchData(0);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
 
     const totalPages = Math.ceil(total / limit) || 1;
     const currentPage = Math.floor(offset / limit) + 1;
@@ -249,169 +233,86 @@ export default function Home() {
                             setOffset(0);
                         }} placeholder="e.g. ABC" className="border rounded px-2 py-1 text-white"/>
                     </div>
-                    <button onClick={addRule} className="px-3 py-2 border rounded">Add Attribute Filter</button>
-                    <button onClick={() => {
-                        setOffset(0);
-                        fetchData();
-                    }} className="px-3 py-2 bg-black text-white rounded">Apply
-                    </button>
+                </div>
+
+                <FilterBuilder
+                    rules={rules}
+                    onAddRule={addRule}
+                    onUpdateRule={updateRule}
+                    onRemoveRule={removeRule}
+                />
+
+                <ColumnSelector columns={columns} onToggleColumn={toggleColumn} />
+
+                <div className="flex flex-wrap items-center gap-2">
+                    <button onClick={() => { void fetchData(0); }} className="px-3 py-2 bg-black text-white rounded">Apply</button>
                     <button onClick={resetFilters} className="px-3 py-2 border rounded">Reset</button>
                     <button onClick={saveCurrentView} className="px-3 py-2 border rounded">Save View</button>
                 </div>
 
-                {rules.length > 0 && (
-                    <div className="space-y-2">
-                        {rules.map((rule, idx) => (
-                            <div key={idx} className="flex flex-wrap items-center gap-2">
-                                <div>
-                                    <label className="block text-sm">Attribute</label>
-                                    <input list="attrKeys" value={rule.key}
-                                           onChange={(e) => updateRule(idx, {key: e.target.value})}
-                                           placeholder="attribute"
-                                           className="border rounded px-2 py-1 text-white w-64"/>
-                                    <datalist id="attrKeys">
-                                        {attributes.map((a) => (
-                                            <option key={a.key} value={a.key} label={a.name}/>
-                                        ))}
-                                    </datalist>
-                                </div>
-                                <div>
-                                    <label className="block text-sm">Operator</label>
-                                    <select value={rule.operator}
-                                            onChange={(e) => updateRule(idx, {operator: e.target.value as FilterRule["operator"]})}
-                                            className="border rounded px-2 py-1 text-white">
-                                        <option value="$eq">= (equals)</option>
-                                        <option value="$regex">contains</option>
-                                        <option value="$gt">&gt;</option>
-                                        <option value="$gte">&gt;=</option>
-                                        <option value="$lt">&lt;</option>
-                                        <option value="$lte">&lt;=</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label className="block text-sm">Value</label>
-                                    <input value={rule.value} onChange={(e) => updateRule(idx, {value: e.target.value})}
-                                           className="border rounded px-2 py-1 text-white"/>
-                                </div>
-                                <button onClick={() => removeRule(idx)} className="px-2 py-2 border rounded">Remove
-                                </button>
-                            </div>
-                        ))}
-                    </div>
-                )}
-
-                <div>
-                    <label className="block text-sm">Columns</label>
-                    <div className="flex flex-wrap gap-2">
-                        {attributes.slice(0, 30).map((a) => (
-                            <button key={a.key} onClick={() => toggleColumn(a.key)}
-                                    className={`px-2 py-1 rounded border ${columns.includes(a.key) ? "bg-black text-white" : ""}`}>{a.name}</button>
-                        ))}
-                    </div>
-                    <p className="text-xs mt-1">Showing base columns (skuId, createdAt, updatedAt) plus selected
-                        attributes.</p>
-                </div>
-
-                <div>
-                    <label className="block text-sm">Saved Views</label>
-                    <div className="flex flex-wrap gap-2 items-center">
-                        {savedViews.map((v) => (
-                            <div key={v.name} className="flex items-center gap-2 border rounded px-2 py-1">
-                                <button onClick={() => {
-                                    setRules(() => {
-                                        const attr = v.filter?.attributes as Record<string, InternalFilterValue> | undefined;
-                                        const rr: FilterRule[] = [];
-                                        if (attr) {
-                                            for (const [k, fv] of Object.entries(attr)) {
-                                                const ops = Object.keys(fv) as (keyof InternalFilterValue)[];
-                                                if (ops.length > 0) {
-                                                    const op = ops[0] as FilterRule["operator"];
-                                                    const val = (fv as InternalFilterValue)[op];
-                                                    rr.push({
-                                                        key: k,
-                                                        operator: op,
-                                                        value: String(val as string | number | boolean | null)
-                                                    });
-                                                }
-                                            }
-                                        }
-                                        setColumns(v.columns);
-                                        const sku = v.filter?.skuId;
-                                        if (sku && typeof sku === "object" && "$regex" in sku && typeof (sku as InternalFilterValue).$regex === "string") {
-                                            setSearchSku((sku as InternalFilterValue).$regex as string);
-                                        } else {
-                                            setSearchSku("");
-                                        }
-                                        setOffset(0);
-                                        return rr;
-                                    });
-                                }} className="underline">{v.name}</button>
-                                <button onClick={() => {
-                                    deleteView(v.name);
-                                    location.reload();
-                                }} aria-label={`Delete ${v.name}`}>&times;</button>
-                            </div>
-                        ))}
-                    </div>
-                </div>
+                <SavedViews
+                    views={savedViews}
+                    onApply={(v) => {
+                        setRules(() => {
+                            const attr = v.filter?.attributes as Record<string, InternalFilterValue> | undefined;
+                            const rr: FilterRule[] = [];
+                            if (attr) {
+                                for (const [k, fv] of Object.entries(attr)) {
+                                    const ops = Object.keys(fv) as (keyof InternalFilterValue)[];
+                                    if (ops.length > 0) {
+                                        const op = ops[0] as FilterRule["operator"];
+                                        const val = (fv as InternalFilterValue)[op];
+                                        rr.push({ key: k, operator: op, value: String(val as string | number | boolean | null) });
+                                    }
+                                }
+                            }
+                            setColumns(v.columns);
+                            const sku = v.filter?.skuId;
+                            if (sku && typeof sku === "object" && "$regex" in sku) {
+                                setSearchSku(sku.$regex as string);
+                            } else {
+                                setSearchSku("");
+                            }
+                            setOffset(0);
+                            return rr;
+                        });
+                    }}
+                    onDelete={(name) => { deleteView(name); location.reload(); }}
+                />
             </section>
 
-            <section ref={listRef} className="border rounded overflow-auto" style={{maxHeight: "70vh"}}>
-                {error && (
-                    <div className="p-2 bg-red-50 text-red-700">{error}</div>
-                )}
-                {loading ? (
-                    <div className="p-4">Loading...</div>
-                ) : (
-                    <table className="w-full text-sm">
-                        <thead>
-                        <tr className="text-left border-b">
-                            <th className="p-2">#</th>
-                            <th className="p-2">SKU</th>
-                            <th className="p-2">Created</th>
-                            <th className="p-2">Updated</th>
-                            {columns.map((c) => (
-                                <th key={c} className="p-2">{keyToName[c] ?? c}</th>
-                            ))}
-                        </tr>
-                        </thead>
-                        <tbody>
-                        {products.map((p, idx) => (
-                            <tr key={p.id} className="border-b hover:bg-gray-50">
-                                <td className="p-2">{offset + idx + 1}</td>
-                                <td className="p-2">{p.skuId}</td>
-                                <td className="p-2">{new Date(p.createdAt).toLocaleString()}</td>
-                                <td className="p-2">{new Date(p.updatedAt).toLocaleString()}</td>
-                                {columns.map((c) => {
-                                    const attr = p.attributes.find((a) => a.key === c);
-                                    return <td key={c} className="p-2">{formatCell(attr?.value)}</td>;
-                                })}
-                            </tr>
-                        ))}
-                        {!products.length && (
-                            <tr>
-                                <td colSpan={4 + columns.length} className="p-4 text-center">No products found</td>
-                            </tr>
-                        )}
-                        </tbody>
-                    </table>
-                )}
-            </section>
+            <ProductTable
+                listRef={listRef}
+                error={error}
+                loading={loading}
+                products={products}
+                columns={columns}
+                keyToName={keyToName}
+                keyToType={keyToType}
+                offset={offset}
+                onRemoveColumn={(key) => setColumns((prev) => prev.filter((x) => x !== key))}
+                sort={sort}
+                onChangeSort={(s) => {
+                    setSort(s);
+                    void fetchData(offset);
+                }}
+            />
 
-            <section className="flex items-center justify-between mt-3">
-                <div>
-                    <span className="text-sm">Total: {total}</span>
-                </div>
-                <div className="flex items-center gap-2">
-                    <button disabled={offset === 0} onClick={() => setOffset((o) => Math.max(0, o - limit))}
-                            className="px-3 py-2 border rounded disabled:opacity-50">Prev
-                    </button>
-                    <span className="text-sm">Page {currentPage} / {totalPages}</span>
-                    <button disabled={offset + limit >= total} onClick={() => setOffset((o) => o + limit)}
-                            className="px-3 py-2 border rounded disabled:opacity-50">Next
-                    </button>
-                </div>
-            </section>
+            <PaginationControls
+                offset={offset}
+                total={total}
+                limit={limit}
+                currentPage={currentPage}
+                totalPages={totalPages}
+                onPrev={() => {
+                    const next = Math.max(0, offset - limit);
+                    void fetchData(next);
+                }}
+                onNext={() => {
+                    const next = offset + limit;
+                    void fetchData(next);
+                }}
+            />
         </main>
     );
 }

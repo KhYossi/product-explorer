@@ -132,8 +132,10 @@ export function deleteView(name: string) {
     localStorage.setItem(SAVED_VIEWS_KEY, JSON.stringify(map));
 }
 
-export function encodeFilterToUrl(filter: ProductQuery["filter"], columns: string[], searchParams: URLSearchParams) {
-    const state = {filter, columns};
+import type { InternalQuerySort } from "../types/query-engine/common";
+
+export function encodeFilterToUrl(filter: ProductQuery["filter"], columns: string[], searchParams: URLSearchParams, sort?: InternalQuerySort) {
+    const state = {filter, columns, sort};
     const raw = JSON.stringify(state);
     searchParams.set("state", encodeURIComponent(raw));
 }
@@ -141,6 +143,7 @@ export function encodeFilterToUrl(filter: ProductQuery["filter"], columns: strin
 export function decodeFilterFromUrl(searchParams: URLSearchParams): {
     filter?: ProductQuery["filter"];
     columns?: string[];
+    sort?: InternalQuerySort;
 } {
     const raw = searchParams.get("state");
     if (!raw) return {};
