@@ -5,6 +5,8 @@ import Vitals from "./components/Vitals";
 import ClientErrorBoundary from "./components/ClientErrorBoundary";
 import QueryProvider from "./providers/QueryProvider";
 import {ThemeProvider} from "./providers/ThemeProvider";
+import {AttributeStateProvider} from "./providers/AttributeStateProvider";
+import {FilterStateProvider} from "./providers/FilterStateProvider";
 import {Toaster} from "sonner";
 
 const geistSans = Geist({
@@ -38,9 +40,13 @@ export default function RootLayout({children}: Readonly<{
         >
             <Vitals/>
             <QueryProvider>
-                <ClientErrorBoundary>
-                    {children}
-                </ClientErrorBoundary>
+                <AttributeStateProvider>
+                    <FilterStateProvider>
+                        <ClientErrorBoundary>
+                            {children}
+                        </ClientErrorBoundary>
+                    </FilterStateProvider>
+                </AttributeStateProvider>
                 <Toaster
                     position="top-right"
                     expand={false}

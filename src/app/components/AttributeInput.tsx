@@ -3,7 +3,7 @@
 import {useCallback, useEffect, useRef, useState} from "react";
 import {Check, ChevronsUpDown, Loader2} from "lucide-react";
 import {useDebounce} from "../hooks/useDebounce";
-import {searchAttributes, useAttributeMap} from "../state/attributeStore";
+import {useAttributeMap, useAttributeSearch} from "../providers/AttributeStateProvider";
 import {cn} from "@/lib/utils";
 import {Button} from "@/components/ui/button";
 import {Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList,} from "@/components/ui/command";
@@ -32,6 +32,10 @@ export default function AttributeInput({value, onChange}: Props) {
     const optionsLengthRef = useRef(0);
     const searchQueryRef = useRef("");
     const ITEMS_PER_PAGE = 30;
+    
+    // Get hooks first before using them in effects
+    const attributeMap = useAttributeMap();
+    const searchAttributes = useAttributeSearch();
 
     // Update refs to track current values without causing re-renders
     optionsLengthRef.current = options.length;
@@ -64,7 +68,7 @@ export default function AttributeInput({value, onChange}: Props) {
         return () => {
             aborted = true;
         };
-    }, [open]); // Only depend on open
+    }, [open, searchAttributes]); // Only depend on open
 
     // Search for options based on debounced search query
     useEffect(() => {
@@ -96,7 +100,7 @@ export default function AttributeInput({value, onChange}: Props) {
         return () => {
             aborted = true;
         };
-    }, [debouncedSearch]);
+    }, [debouncedSearch, searchAttributes]);
 
     // Load more options when scrolling
     const loadMore = useCallback(async () => {
@@ -118,7 +122,7 @@ export default function AttributeInput({value, onChange}: Props) {
         } finally {
             setLoadingMore(false);
         }
-    }, [loadingMore, hasMore, debouncedSearch, currentPage]);
+    }, [loadingMore, hasMore, debouncedSearch, currentPage, searchAttributes]);
 
     // Handle scroll events with debouncing to prevent excessive calls
     const handleScroll = useCallback((e: React.UIEvent<HTMLDivElement>) => {
@@ -129,8 +133,6 @@ export default function AttributeInput({value, onChange}: Props) {
             loadMore();
         }
     }, [loadMore, loadingMore]);
-
-    const attributeMap = useAttributeMap();
 
     // Try to find the selected option in the local options first, then fall back to the global attribute map
     const selectedOption = options.find(option => option.key === value) ||

@@ -25,6 +25,8 @@ interface Props {
   onChangeSort: (sort?: InternalQuerySort) => void;
   onPrevPage: () => void;
   onNextPage: () => void;
+  onSetLimit: (limit: number) => void;
+  onGoToPage: (page: number) => void;
 }
 
 export const ResultsSection: React.FC<Props> = ({
@@ -42,7 +44,9 @@ export const ResultsSection: React.FC<Props> = ({
   onRemoveColumn,
   onChangeSort,
   onPrevPage,
-  onNextPage
+  onNextPage,
+  onSetLimit,
+  onGoToPage
 }) => {
   return (
     <Card>
@@ -83,6 +87,8 @@ export const ResultsSection: React.FC<Props> = ({
             totalPages={Math.max(1, Math.ceil(total / limit))}
             onPrev={onPrevPage}
             onNext={onNextPage}
+            onSetLimit={onSetLimit}
+            onGoToPage={onGoToPage}
           />
         </ErrorBoundary>
       </CardContent>

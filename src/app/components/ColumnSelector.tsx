@@ -2,7 +2,7 @@
 
 import React, {useCallback, useEffect, useMemo, useState} from "react";
 import {useDebounce} from "../hooks/useDebounce";
-import {searchAttributes} from "../state/attributeStore";
+import {useAttributeSearch} from "../providers/AttributeStateProvider";
 import {Button} from "@/components/ui/button";
 import {Input} from "@/components/ui/input";
 import {Badge} from "@/components/ui/badge";
@@ -20,6 +20,7 @@ const ColumnSelector = React.memo<Props>(({columns, onToggleColumn}) => {
     const [total, setTotal] = useState<number>(0);
     const [offset, setOffset] = useState(0);
     const limit = 30;
+    const searchAttributes = useAttributeSearch();
 
     useEffect(() => {
         // reset paging when search changes
@@ -48,7 +49,7 @@ const ColumnSelector = React.memo<Props>(({columns, onToggleColumn}) => {
         return () => {
             aborted = true;
         };
-    }, [debounced, offset]);
+    }, [debounced, offset, searchAttributes]);
 
     const pageInfo = useMemo(() => {
         const totalPages = Math.max(1, Math.ceil(total / limit));

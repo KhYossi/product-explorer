@@ -113,58 +113,6 @@ export function deleteView(name: string) {
     updateViewsMap(map => { delete map[name]; });
 }
 
-// Mapping for MongoDB operators only (keys are left as-is for better LZ-String compression)
-const COMPRESS_MAP: Record<string, string> = {
-    // MongoDB operators
-    '$eq': 'e',
-    '$ne': 'ne',
-    '$regex': 'r',
-    '$gt': 'g',
-    '$gte': 'ge',
-    '$lt': 'l',
-    '$lte': 'le',
-    '$in': 'i',
-    '$exists': 'x'
-};
-
-const DECOMPRESS_MAP: Record<string, string> = Object.fromEntries(
-    Object.entries(COMPRESS_MAP).map(([k, v]) => [v, k])
-);
-
-function compressObject(obj: unknown): unknown {
-    if (obj === null || typeof obj !== 'object') {
-        return COMPRESS_MAP[obj as string] || obj;
-    }
-    
-    if (Array.isArray(obj)) {
-        return obj.map(compressObject);
-    }
-    
-    const compressed: Record<string, unknown> = {};
-    for (const [key, value] of Object.entries(obj)) {
-        const compressedKey = COMPRESS_MAP[key] || key;
-        compressed[compressedKey] = compressObject(value);
-    }
-    return compressed;
-}
-
-function decompressObject(obj: unknown): unknown {
-    if (obj === null || typeof obj !== 'object') {
-        return DECOMPRESS_MAP[obj as string] || obj;
-    }
-    
-    if (Array.isArray(obj)) {
-        return obj.map(decompressObject);
-    }
-    
-    const decompressed: Record<string, unknown> = {};
-    for (const [key, value] of Object.entries(obj)) {
-        const decompressedKey = DECOMPRESS_MAP[key] || key;
-        decompressed[decompressedKey] = decompressObject(value);
-    }
-    return decompressed;
-}
-
 export function encodeFilterToUrl(filter: ProductQuery["filter"], columns: string[], searchParams: URLSearchParams, sort?: InternalQuerySort, attributeMap?: Record<string, { name: string; type: string }>) {
     // Limit columns and filter rules to prevent URL bloat
     const limitedColumns = columns.slice(0, 30);
@@ -185,10 +133,10 @@ export function encodeFilterToUrl(filter: ProductQuery["filter"], columns: strin
         });
     }
     
-    // Build minimal state object (keeping original property names)
+    // Build minimal state object
     const state: Record<string, unknown> = {};
     if (limitedFilter && Object.keys(limitedFilter).length > 0) {
-        state.filter = compressObject(limitedFilter); // Only compress operators
+        state.filter = limitedFilter;
     }
     if (limitedColumns && limitedColumns.length > 0) {
         state.columns = limitedColumns;
@@ -218,12 +166,7 @@ export function decodeFilterFromUrl(searchParams: URLSearchParams): {
         try {
             const raw = LZString.decompressFromEncodedURIComponent(encoded);
             if (raw) {
-                const state = JSON.parse(raw);
-                // Decompress operators in filter if present
-                if (state.filter) {
-                    state.filter = decompressObject(state.filter);
-                }
-                return state;
+                return JSON.parse(raw);
             }
         } catch {
             // If decompression fails, return empty state

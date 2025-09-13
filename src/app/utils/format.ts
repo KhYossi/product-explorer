@@ -30,16 +30,24 @@ export function formatCell(val: unknown, type?: AttributeFieldType): string {
     switch (type) {
       case AttributeFieldType.DATE:
         try {
-          const date = new Date(strVal);
-          return date.toLocaleDateString();
+          // Handle both numeric timestamps and string dates
+          const date = typeof val === 'number' ? new Date(val) : new Date(strVal);
+          if (isNaN(date.getTime())) {
+            return strVal;
+          }
+          return date.toISOString().split('T')[0]; // YYYY-MM-DD
         } catch {
           return strVal;
         }
-      
+
       case AttributeFieldType.DATETIME:
         try {
-          const date = new Date(strVal);
-          return date.toLocaleString();
+          // Handle both numeric timestamps and string dates
+          const date = typeof val === 'number' ? new Date(val) : new Date(strVal);
+          if (isNaN(date.getTime())) {
+            return strVal;
+          }
+          return date.toISOString().replace(/[TZ]/g, ' '); // YYYY-MM-DD HH:mm:ss.sss
         } catch {
           return strVal;
         }

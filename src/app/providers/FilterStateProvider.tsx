@@ -1,3 +1,5 @@
+'use client';
+
 /**
  * Filter State Management Provider
  * 
@@ -53,6 +55,8 @@ export type FilterAction =
   | { type: 'SET_SEARCH_SKU'; payload: string }
   | { type: 'SET_SORT'; payload: InternalQuerySort | undefined }
   | { type: 'SET_OFFSET'; payload: number }
+  | { type: 'SET_LIMIT'; payload: number }
+  | { type: 'GO_TO_PAGE'; payload: number }
   | { type: 'RESET_PAGINATION' }
   | { type: 'NEXT_PAGE' }
   | { type: 'PREV_PAGE' }
@@ -146,6 +150,14 @@ function filterReducer(state: FilterState, action: FilterAction): FilterState {
       
     case 'SET_OFFSET':
       return { ...state, offset: action.payload };
+      
+    case 'SET_LIMIT':
+      return { ...state, limit: action.payload, offset: 0 };
+      
+    case 'GO_TO_PAGE':
+      const targetPage = Math.max(1, action.payload);
+      const newOffset = (targetPage - 1) * state.limit;
+      return { ...state, offset: newOffset };
       
     case 'RESET_PAGINATION':
       return { ...state, offset: 0 };
@@ -245,15 +257,38 @@ interface FilterContextType {
   
   // Convenience Actions (optional - can use dispatch directly)
   actions: {
+    // Column management
     toggleColumn: (key: string) => void;
+    addColumn: (key: string) => void;
+    removeColumn: (key: string) => void;
+    setColumns: (columns: string[]) => void;
+    
+    // Rule management
     addRule: () => void;
     updateRule: (index: number, updates: Partial<FilterRule>) => void;
     removeRule: (index: number) => void;
-    resetFilters: () => void;
-    openSaveDialog: () => void;
-    closeSaveDialog: () => void;
+    setRules: (rules: FilterRule[]) => void;
+    
+    // Search and sort
+    setSearchSku: (sku: string) => void;
+    setSort: (sort?: InternalQuerySort) => void;
+    
+    // Pagination
     nextPage: () => void;
     prevPage: () => void;
+    setLimit: (limit: number) => void;
+    goToPage: (page: number) => void;
+    setOffset: (offset: number) => void;
+    resetPagination: () => void;
+    
+    // Dialog management
+    openSaveDialog: () => void;
+    closeSaveDialog: () => void;
+    setViewName: (name: string) => void;
+    
+    // Filters and views
+    resetFilters: () => void;
+    applyView: (view: SavedView) => void;
   };
 }
 
@@ -288,16 +323,39 @@ export const FilterStateProvider: React.FC<FilterStateProviderProps> = ({ childr
   
   // Convenience actions
   const actions = useMemo(() => ({
+    // Column management
     toggleColumn: (key: string) => dispatch({ type: 'TOGGLE_COLUMN', payload: key }),
+    addColumn: (key: string) => dispatch({ type: 'ADD_COLUMN', payload: key }),
+    removeColumn: (key: string) => dispatch({ type: 'REMOVE_COLUMN', payload: key }),
+    setColumns: (columns: string[]) => dispatch({ type: 'SET_COLUMNS', payload: columns }),
+    
+    // Rule management
     addRule: () => dispatch({ type: 'ADD_RULE' }),
     updateRule: (index: number, updates: Partial<FilterRule>) => 
       dispatch({ type: 'UPDATE_RULE', payload: { index, updates } }),
     removeRule: (index: number) => dispatch({ type: 'REMOVE_RULE', payload: index }),
-    resetFilters: () => dispatch({ type: 'RESET_FILTERS' }),
-    openSaveDialog: () => dispatch({ type: 'OPEN_SAVE_DIALOG' }),
-    closeSaveDialog: () => dispatch({ type: 'CLOSE_SAVE_DIALOG' }),
+    setRules: (rules: FilterRule[]) => dispatch({ type: 'SET_RULES', payload: rules }),
+    
+    // Search and sort
+    setSearchSku: (sku: string) => dispatch({ type: 'SET_SEARCH_SKU', payload: sku }),
+    setSort: (sort?: InternalQuerySort) => dispatch({ type: 'SET_SORT', payload: sort }),
+    
+    // Pagination
     nextPage: () => dispatch({ type: 'NEXT_PAGE' }),
     prevPage: () => dispatch({ type: 'PREV_PAGE' }),
+    setLimit: (limit: number) => dispatch({ type: 'SET_LIMIT', payload: limit }),
+    goToPage: (page: number) => dispatch({ type: 'GO_TO_PAGE', payload: page }),
+    setOffset: (offset: number) => dispatch({ type: 'SET_OFFSET', payload: offset }),
+    resetPagination: () => dispatch({ type: 'RESET_PAGINATION' }),
+    
+    // Dialog management
+    openSaveDialog: () => dispatch({ type: 'OPEN_SAVE_DIALOG' }),
+    closeSaveDialog: () => dispatch({ type: 'CLOSE_SAVE_DIALOG' }),
+    setViewName: (name: string) => dispatch({ type: 'SET_VIEW_NAME', payload: name }),
+    
+    // Filters and views
+    resetFilters: () => dispatch({ type: 'RESET_FILTERS' }),
+    applyView: (view: SavedView) => dispatch({ type: 'APPLY_VIEW', payload: view }),
   }), []);
   
   const contextValue: FilterContextType = {
@@ -323,28 +381,3 @@ export const useFilterState = (): FilterContextType => {
   return context;
 };
 
-// Selector hooks for performance optimization
-export const useFilterColumns = () => {
-  const { state } = useFilterState();
-  return state.columns;
-};
-
-export const useFilterRules = () => {
-  const { state } = useFilterState();
-  return state.rules;
-};
-
-export const useFilterPagination = () => {
-  const { state } = useFilterState();
-  return { offset: state.offset, limit: state.limit };
-};
-
-export const useFilterSort = () => {
-  const { state } = useFilterState();
-  return state.sort;
-};
-
-export const useFilterSearch = () => {
-  const { state } = useFilterState();
-  return state.searchSku;
-};

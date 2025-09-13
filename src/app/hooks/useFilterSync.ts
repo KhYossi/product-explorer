@@ -8,7 +8,7 @@
 
 import { useCallback, useEffect } from 'react';
 import { useFilterState } from '../providers/FilterStateProvider';
-import { useAttributeMap, ensureAttributeKeys, upsertAttributes } from '../state/attributeStore';
+import { useAttributeState } from '../providers/AttributeStateProvider';
 import { 
   decodeFilterFromUrl, 
   encodeFilterToUrl, 
@@ -24,71 +24,83 @@ import type { FilterRule } from '../types/ui';
 
 export const useFilterSync = () => {
   const { state, dispatch } = useFilterState();
-  const attributeMap = useAttributeMap();
+  const { getAttributeMap, actions } = useAttributeState();
+  const attributeMap = getAttributeMap();
 
   // Initialize from URL on mount
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const urlState = decodeFilterFromUrl(params);
+    const initializeFromUrl = async () => {
+      const params = new URLSearchParams(window.location.search);
+      const urlState = decodeFilterFromUrl(params);
 
-    if (urlState.columnMetadata) {
-      // Inject column metadata into attribute store
-      const attributes = Object.entries(urlState.columnMetadata).map(([key, meta]) => ({
-        id: key,
-        key,
-        name: meta.name,
-        type: meta.type as AttributeFieldType,
-        createdAt: Date.now(),
-        updatedAt: Date.now()
-      }));
-      upsertAttributes(attributes);
-    }
+      if (urlState.columnMetadata) {
+        // Inject column metadata into attribute store
+        const attributes = Object.entries(urlState.columnMetadata).map(([key, meta]) => ({
+          id: key,
+          key,
+          name: meta.name,
+          type: meta.type as AttributeFieldType,
+          createdAt: Date.now(),
+          updatedAt: Date.now()
+        }));
+        actions.upsertAttributes(attributes);
+      } else if (urlState.columns) {
+        // If no metadata saved, try to fetch attribute data for columns
+        try {
+          await actions.ensureAttributeKeys(urlState.columns);
+        } catch (error) {
+          console.warn('Failed to load attribute metadata from URL columns:', error);
+        }
+      }
 
-    if (urlState.filter || urlState.columns || urlState.sort) {
-      const initializationData: Partial<{
-        rules: FilterRule[];
-        searchSku: string;
-        columns: string[];
-        sort: typeof urlState.sort;
-      }> = {};
-      
-      if (urlState.filter) {
-        const rules = parseFilterToRules(urlState.filter);
-        const searchSku = extractSkuSearch(urlState.filter);
-        initializationData.rules = rules;
-        initializationData.searchSku = searchSku;
-      }
-      
-      if (urlState.columns) {
-        initializationData.columns = urlState.columns;
-      }
-      
-      if (urlState.sort) {
-        initializationData.sort = urlState.sort;
-      }
-      
-      dispatch({ type: 'INITIALIZE_FROM_URL', payload: initializationData });
-    }
-    
-    dispatch({ type: 'SET_INITIALIZED', payload: true });
-  }, [dispatch]);
+      if (urlState.filter || urlState.columns || urlState.sort) {
+        const initializationData: Partial<{
+          rules: FilterRule[];
+          searchSku: string;
+          columns: string[];
+          sort: typeof urlState.sort;
+        }> = {};
 
-  // Update URL when state changes
+        if (urlState.filter) {
+          const rules = parseFilterToRules(urlState.filter);
+          const searchSku = extractSkuSearch(urlState.filter);
+          initializationData.rules = rules;
+          initializationData.searchSku = searchSku;
+        }
+
+        if (urlState.columns) {
+          initializationData.columns = urlState.columns;
+        }
+
+        if (urlState.sort) {
+          initializationData.sort = urlState.sort;
+        }
+
+        dispatch({ type: 'INITIALIZE_FROM_URL', payload: initializationData });
+      }
+
+      dispatch({ type: 'SET_INITIALIZED', payload: true });
+    };
+
+    initializeFromUrl();
+  }, [dispatch, actions]);
+
+  // Update URL when state changes (excluding pagination to avoid loops)
   useEffect(() => {
     if (!state.isInitialized) return;
 
     const params = new URLSearchParams(window.location.search);
-    const query = buildProductQuery(state.rules, state.searchSku, state.offset, state.limit, state.sort);
-    
+    const query = buildProductQuery(state.rules, state.searchSku, 0, state.limit, state.sort);
+
     const attributeMetadata = Object.fromEntries(
       Object.entries(attributeMap).map(([key, attr]) => [key, { name: attr.name, type: attr.type }])
     );
-    
+
     encodeFilterToUrl(query.filter || {}, state.columns, params, state.sort, attributeMetadata);
 
     // Clear URL if back to default state
     const hasFilters = query.filter && (Object.keys(query.filter).length > 0 || state.searchSku);
-    const hasCustomColumns = state.columns.length !== DEFAULT_COLUMNS.length || 
+    const hasCustomColumns = state.columns.length !== DEFAULT_COLUMNS.length ||
       !DEFAULT_COLUMNS.every(col => state.columns.includes(col));
     const hasSort = state.sort !== undefined;
 
@@ -98,7 +110,7 @@ export const useFilterSync = () => {
       const url = `${window.location.pathname}?${params.toString()}`;
       window.history.replaceState({}, "", url);
     }
-  }, [state.rules, state.columns, state.searchSku, state.sort, state.offset, state.limit, attributeMap, state.isInitialized]);
+  }, [state.rules, state.columns, state.searchSku, state.sort, attributeMap, state.isInitialized]);
 
   // Ensure attribute metadata for columns and rules
   useEffect(() => {
@@ -106,19 +118,19 @@ export const useFilterSync = () => {
       ...state.columns,
       ...state.rules.map(r => r.key).filter(Boolean)
     ]));
-    
+
     if (keys.length > 0) {
-      ensureAttributeKeys(keys).catch(console.error);
+      actions.ensureAttributeKeys(keys).catch(console.error);
     }
-  }, [state.columns, state.rules]);
+  }, [state.columns, state.rules, actions]);
 
   // Saved view operations
   const handleSaveView = useCallback(async () => {
     if (!state.viewName.trim()) return false;
 
     try {
-      const query = buildProductQuery(state.rules, state.searchSku, state.offset, state.limit);
-      
+      const query = buildProductQuery(state.rules, state.searchSku, 0, state.limit);
+
       // Gather column metadata
       const columnMetadata: Record<string, { name: string; type: string }> = {};
       state.columns.forEach(col => {
@@ -149,7 +161,7 @@ export const useFilterSync = () => {
       console.error('Failed to save view:', error);
       return false;
     }
-  }, [state.viewName, state.rules, state.searchSku, state.offset, state.limit, state.columns, attributeMap, dispatch]);
+  }, [state.viewName, state.rules, state.searchSku, state.limit, state.columns, attributeMap, dispatch]);
 
   const handleApplyView = useCallback(async (view: SavedView) => {
     // Apply the view to state
@@ -165,16 +177,16 @@ export const useFilterSync = () => {
         createdAt: Date.now(),
         updatedAt: Date.now()
       }));
-      upsertAttributes(attributes);
+      actions.upsertAttributes(attributes);
     } else {
       // Fall back to API request for columns without saved metadata
       try {
-        await ensureAttributeKeys(view.columns || []);
+        await actions.ensureAttributeKeys(view.columns || []);
       } catch (error) {
         console.warn('Failed to load attribute metadata for saved view columns:', error);
       }
     }
-  }, [dispatch]);
+  }, [dispatch, actions]);
 
   const handleDeleteView = useCallback((name: string) => {
     deleteView(name);
@@ -204,15 +216,15 @@ export const useFilterSync = () => {
         createdAt: Date.now(),
         updatedAt: Date.now()
       }));
-      upsertAttributes(attributes);
+      actions.upsertAttributes(attributes);
     } else if (preset.columns) {
       try {
-        await ensureAttributeKeys(preset.columns);
+        await actions.ensureAttributeKeys(preset.columns);
       } catch (error) {
         console.warn('Failed to load attribute metadata for preset columns:', error);
       }
     }
-  }, [dispatch]);
+  }, [dispatch, actions]);
 
   return {
     // State

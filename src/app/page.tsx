@@ -21,13 +21,12 @@ import {buildProductQuery} from "./utils/queryBuilder";
 import {useProducts} from "./hooks/useProducts";
 import {useDebounce} from "./hooks/useDebounce";
 import {useCommonErrorNotifications, useErrorNotification} from "./hooks/useErrorNotification";
-import {useAttributeMap} from "./state/attributeStore";
+import {useColumnDisplay} from "./hooks/useAttributeDisplay";
 import {DEBOUNCE_DELAYS} from "./constants/app";
-import {AttributeFieldType} from "./enums/attribute";
 import type {Product} from "./types/product";
 
 // State Management Imports
-import {FilterStateProvider, useFilterState} from "./providers/FilterStateProvider";
+import {useFilterState} from "./providers/FilterStateProvider";
 import {useFilterSync} from "./hooks/useFilterSync";
 
 // UI Components
@@ -46,7 +45,7 @@ const AppContent: React.FC = () => {
     const {handleSaveView, handleApplyView, handleDeleteView, handleApplyPreset} = useFilterSync();
 
     // External hooks
-    const attributeMap = useAttributeMap();
+    const {keyToName, keyToType} = useColumnDisplay(state.columns);
     const {notifyError, notifySuccess} = useErrorNotification();
     const {notifyNetworkError, notifyServerError} = useCommonErrorNotifications();
 
@@ -86,24 +85,6 @@ const AppContent: React.FC = () => {
     const products = (data as { data?: Product[]; total?: number } | undefined)?.data || [];
     const total = (data as { data?: Product[]; total?: number } | undefined)?.total || 0;
 
-    // Computed values for UI
-    const keyToName = useMemo(() => {
-        const map: Record<string, string> = {};
-        for (const k of state.columns) {
-            const a = attributeMap[k];
-            map[k] = a?.name || k.charAt(0).toUpperCase() + k.slice(1).replace(/([A-Z])/g, ' $1');
-        }
-        return map;
-    }, [attributeMap, state.columns]);
-
-    const keyToType = useMemo(() => {
-        const map: Record<string, AttributeFieldType> = {};
-        for (const k of state.columns) {
-            const a = attributeMap[k];
-            map[k] = a?.type || AttributeFieldType.TEXT;
-        }
-        return map;
-    }, [attributeMap, state.columns]);
 
     // Enhanced save handler with notifications
     const handleSaveWithNotification = async () => {
@@ -118,6 +99,24 @@ const AppContent: React.FC = () => {
                 action: {
                     label: 'Retry',
                     onClick: handleSaveWithNotification,
+                }
+            });
+        }
+    };
+
+    // Enhanced delete handler with notifications
+    const handleDeleteWithNotification = (viewName: string) => {
+        try {
+            handleDeleteView(viewName);
+            notifySuccess('View deleted successfully', {
+                description: `"${viewName}" has been removed from your saved views.`,
+            });
+        } catch (error) {
+            notifyError(new Error('Failed to delete view'), {
+                description: 'Could not delete the view. Please try again.',
+                action: {
+                    label: 'Retry',
+                    onClick: () => handleDeleteWithNotification(viewName),
                 }
             });
         }
@@ -155,7 +154,7 @@ const AppContent: React.FC = () => {
                         <SavedViewsSection
                             savedViews={state.savedViews}
                             onApplyView={handleApplyView}
-                            onDeleteView={handleDeleteView}
+                            onDeleteView={handleDeleteWithNotification}
                         />
                     )}
                 </div>
@@ -177,6 +176,8 @@ const AppContent: React.FC = () => {
                         onChangeSort={(sort) => dispatch({type: 'SET_SORT', payload: sort})}
                         onPrevPage={actions.prevPage}
                         onNextPage={actions.nextPage}
+                        onSetLimit={actions.setLimit}
+                        onGoToPage={actions.goToPage}
                     />
                 </div>
             </div>
@@ -197,14 +198,10 @@ const AppContent: React.FC = () => {
 };
 
 /**
- * Main Component with Provider
+ * Main Component
  */
 const Home: React.FC = () => {
-    return (
-        <FilterStateProvider>
-            <AppContent/>
-        </FilterStateProvider>
-    );
+    return <AppContent/>;
 };
 
 export default Home;

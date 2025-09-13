@@ -17,36 +17,36 @@ interface Props {
 }
 
 export const AttributeTableCell: React.FC<Props> = ({ value, fieldType, cellKey }) => {
-  // Handle RICH_TEXT with HTML rendering
-  if (fieldType === AttributeFieldType.RICH_TEXT && typeof value === "string") {
-    return <RichTextCell value={value} cellKey={cellKey} />;
+  switch (fieldType) {
+    case AttributeFieldType.RICH_TEXT:
+      if (typeof value === "string") {
+        return <RichTextCell value={value} cellKey={cellKey} />;
+      }
+      return <DefaultCell value={value} cellKey={cellKey} fieldType={fieldType} />;
+
+    case AttributeFieldType.URL:
+      if (typeof value === "string" && value) {
+        return <UrlCell value={value} cellKey={cellKey} />;
+      }
+      return <DefaultCell value={value} cellKey={cellKey} fieldType={fieldType} />;
+
+    case AttributeFieldType.PRICE:
+      return <PriceCell value={value} cellKey={cellKey} />;
+
+    case AttributeFieldType.NUMBER:
+      return <NumberCell value={value} cellKey={cellKey} />;
+
+    case AttributeFieldType.DATE:
+    case AttributeFieldType.DATETIME:
+      return <DateCell value={value} cellKey={cellKey} fieldType={fieldType} />;
+
+    case AttributeFieldType.MULTI_SELECT:
+      if (Array.isArray(value)) {
+        return <MultiSelectCell value={value} cellKey={cellKey} />;
+      }
+      return <DefaultCell value={value} cellKey={cellKey} fieldType={fieldType} />;
+
+    default:
+      return <DefaultCell value={value} cellKey={cellKey} fieldType={fieldType} />;
   }
-  
-  // Handle URL fields with clickable links
-  if (fieldType === AttributeFieldType.URL && typeof value === "string" && value) {
-    return <UrlCell value={value} cellKey={cellKey} />;
-  }
-  
-  // Handle PRICE fields with currency formatting and icon
-  if (fieldType === AttributeFieldType.PRICE) {
-    return <PriceCell value={value} cellKey={cellKey} />;
-  }
-  
-  // Handle NUMBER fields with icon
-  if (fieldType === AttributeFieldType.NUMBER) {
-    return <NumberCell value={value} cellKey={cellKey} />;
-  }
-  
-  // Handle DATE and DATETIME fields with icon
-  if (fieldType === AttributeFieldType.DATE || fieldType === AttributeFieldType.DATETIME) {
-    return <DateCell value={value} cellKey={cellKey} fieldType={fieldType} />;
-  }
-  
-  // Handle MULTI_SELECT fields with badges
-  if (fieldType === AttributeFieldType.MULTI_SELECT && Array.isArray(value)) {
-    return <MultiSelectCell value={value} cellKey={cellKey} />;
-  }
-  
-  // Default formatting for other types
-  return <DefaultCell value={value} cellKey={cellKey} fieldType={fieldType} />;
 };
