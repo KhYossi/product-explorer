@@ -9,6 +9,7 @@ export interface FilterPreset {
   rules: FilterRule[];
   searchSku?: string;
   columns?: string[];
+  columnMetadata?: Record<string, { name: string; type: string }>;
 }
 
 export const FILTER_PRESETS: FilterPreset[] = [
@@ -24,7 +25,13 @@ export const FILTER_PRESETS: FilterPreset[] = [
     rules: [
       { key: "brand", operator: "$eq", value: "Apple" }
     ],
-    columns: ["name", "brand", "_basicInfoProductCategoryL1", "_basicInfoProcessor"]
+    columns: ["name", "brand", "_basicInfoProductCategoryL1", "_basicInfoProcessor"],
+    columnMetadata: {
+      "name": { name: "Product Name", type: "string" },
+      "brand": { name: "Brand", type: "string" },
+      "_basicInfoProductCategoryL1": { name: "Product Category L1", type: "string" },
+      "_basicInfoProcessor": { name: "Processor", type: "string" }
+    }
   },
   {
     id: "xiangpiaopiao-drinks",
@@ -38,7 +45,12 @@ export const FILTER_PRESETS: FilterPreset[] = [
     rules: [
       { key: "brand", operator: "$regex", value: "xiangpiaopiao|XiangPiaoPiao|xiang piao piao" }
     ],
-    columns: ["name", "brand", "_basicInfoProductCategoryL1"]
+    columns: ["name", "brand", "_basicInfoProductCategoryL1"],
+    columnMetadata: {
+      "name": { name: "Product Name", type: "string" },
+      "brand": { name: "Brand", type: "string" },
+      "_basicInfoProductCategoryL1": { name: "Product Category L1", type: "string" }
+    }
   },
   {
     id: "electronics",
@@ -52,7 +64,13 @@ export const FILTER_PRESETS: FilterPreset[] = [
     rules: [
       { key: "_basicInfoProductCategoryL1", operator: "$eq", value: "Electronics" }
     ],
-    columns: ["name", "brand", "_basicInfoProductCategoryL2", "_basicInfoProcessor"]
+    columns: ["name", "brand", "_basicInfoProductCategoryL2", "_basicInfoProcessor"],
+    columnMetadata: {
+      "name": { name: "Product Name", type: "string" },
+      "brand": { name: "Brand", type: "string" },
+      "_basicInfoProductCategoryL2": { name: "Product Category L2", type: "string" },
+      "_basicInfoProcessor": { name: "Processor", type: "string" }
+    }
   },
   {
     id: "food-beverages",
@@ -66,7 +84,12 @@ export const FILTER_PRESETS: FilterPreset[] = [
     rules: [
       { key: "_basicInfoProductCategoryL1", operator: "$in", value: "Food,Beverages,Food & Beverages" }
     ],
-    columns: ["name", "brand", "_basicInfoProductCategoryL1"]
+    columns: ["name", "brand", "_basicInfoProductCategoryL1"],
+    columnMetadata: {
+      "name": { name: "Product Name", type: "string" },
+      "brand": { name: "Brand", type: "string" },
+      "_basicInfoProductCategoryL1": { name: "Product Category L1", type: "string" }
+    }
   },
   {
     id: "luxury-brands",
@@ -80,6 +103,11 @@ export const FILTER_PRESETS: FilterPreset[] = [
     rules: [
       { key: "brand", operator: "$in", value: "Gucci,gucci,Prada,prada,Jo Malone London,La Prairie" }
     ],
-    columns: ["name", "brand", "_basicInfoProductCategoryL1"]
+    columns: ["name", "brand", "_basicInfoProductCategoryL1"],
+    columnMetadata: {
+      "name": { name: "Product Name", type: "string" },
+      "brand": { name: "Brand", type: "string" },
+      "_basicInfoProductCategoryL1": { name: "Product Category L1", type: "string" }
+    }
   }
 ];

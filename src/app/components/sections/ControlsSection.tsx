@@ -101,7 +101,7 @@ export const ControlsSection: React.FC<Props> = ({
         <ErrorBoundary level="component">
           <ColumnSelector
             columns={columns}
-            onToggle={onToggleColumn}
+            onToggleColumn={onToggleColumn}
           />
         </ErrorBoundary>
       </CardContent>

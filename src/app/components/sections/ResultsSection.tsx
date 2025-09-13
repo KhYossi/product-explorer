@@ -10,7 +10,7 @@ import type { InternalQuerySort } from "../../types/query-engine/common";
 import type { AttributeFieldType } from "../../enums/attribute";
 
 interface Props {
-  listRef: RefObject<HTMLDivElement>;
+  listRef: RefObject<HTMLDivElement | null>;
   loading: boolean;
   error: string | null;
   products: Product[];
@@ -25,8 +25,6 @@ interface Props {
   onChangeSort: (sort?: InternalQuerySort) => void;
   onPrevPage: () => void;
   onNextPage: () => void;
-  hasNextPage: boolean;
-  hasPrevPage: boolean;
 }
 
 export const ResultsSection: React.FC<Props> = ({
@@ -44,9 +42,7 @@ export const ResultsSection: React.FC<Props> = ({
   onRemoveColumn,
   onChangeSort,
   onPrevPage,
-  onNextPage,
-  hasNextPage,
-  hasPrevPage
+  onNextPage
 }) => {
   return (
     <Card>
@@ -83,10 +79,10 @@ export const ResultsSection: React.FC<Props> = ({
             offset={offset}
             limit={limit}
             total={total}
+            currentPage={Math.floor(offset / limit) + 1}
+            totalPages={Math.max(1, Math.ceil(total / limit))}
             onPrev={onPrevPage}
             onNext={onNextPage}
-            hasNext={hasNextPage}
-            hasPrev={hasPrevPage}
           />
         </ErrorBoundary>
       </CardContent>

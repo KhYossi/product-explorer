@@ -1,24 +1,13 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { Check, ChevronsUpDown, Loader2 } from "lucide-react";
-import { useDebounce } from "../hooks/useDebounce";
-import { searchAttributes, useAttributeMap } from "../state/attributeStore";
-import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
-import {
-  Command,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-} from "@/components/ui/command";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
+import {useCallback, useEffect, useRef, useState} from "react";
+import {Check, ChevronsUpDown, Loader2} from "lucide-react";
+import {useDebounce} from "../hooks/useDebounce";
+import {searchAttributes, useAttributeMap} from "../state/attributeStore";
+import {cn} from "@/lib/utils";
+import {Button} from "@/components/ui/button";
+import {Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList,} from "@/components/ui/command";
+import {Popover, PopoverContent, PopoverTrigger,} from "@/components/ui/popover";
 
 interface Props {
     value: string;
@@ -30,7 +19,7 @@ interface AttributeOption {
     name: string;
 }
 
-export default function AttributeInput({ value, onChange }: Props) {
+export default function AttributeInput({value, onChange}: Props) {
     const [open, setOpen] = useState(false);
     const [searchQuery, setSearchQuery] = useState("");
     const [options, setOptions] = useState<AttributeOption[]>([]);
@@ -40,20 +29,26 @@ export default function AttributeInput({ value, onChange }: Props) {
     const [currentPage, setCurrentPage] = useState(0);
     const debouncedSearch = useDebounce(searchQuery, 300);
     const scrollRef = useRef<HTMLDivElement>(null);
+    const optionsLengthRef = useRef(0);
+    const searchQueryRef = useRef("");
     const ITEMS_PER_PAGE = 30;
+
+    // Update refs to track current values without causing re-renders
+    optionsLengthRef.current = options.length;
+    searchQueryRef.current = searchQuery;
 
     // Load initial options only when dropdown is opened for the first time
     useEffect(() => {
-        if (!open || options.length > 0 || searchQuery) return; // Don't load if we have a search query
-        
+        if (!open || optionsLengthRef.current > 0 || searchQueryRef.current) return;
+
         let aborted = false;
         setLoading(true);
-        
+
         async function loadInitialOptions() {
             try {
                 const result = await searchAttributes("", ITEMS_PER_PAGE, 0);
                 if (!aborted) {
-                    const newOptions = result.items.map((a) => ({ key: a.key, name: a.name }));
+                    const newOptions = result.items.map((a) => ({key: a.key, name: a.name}));
                     setOptions(newOptions);
                     setHasMore(result.items.length === ITEMS_PER_PAGE && result.total > ITEMS_PER_PAGE);
                     setCurrentPage(1);
@@ -64,38 +59,31 @@ export default function AttributeInput({ value, onChange }: Props) {
                 if (!aborted) setLoading(false);
             }
         }
-        
+
         loadInitialOptions();
-        return () => { aborted = true; };
-    }, [open, options.length, ITEMS_PER_PAGE, searchQuery, currentPage]); // Add searchQuery and currentPage to dependencies
+        return () => {
+            aborted = true;
+        };
+    }, [open]); // Only depend on open
 
     // Search for options based on debounced search query
     useEffect(() => {
         if (!debouncedSearch) {
-            // Reset to initial state when search is cleared
-            if (open && searchQuery === "") {
-                setOptions([]);
-                setCurrentPage(0); // This will trigger the initial load effect
-                setHasMore(true);
-            }
             return;
         }
-        
-        // Don't reset options if we're just loading more for the same search
-        const isNewSearch = !options.length || currentPage <= 1;
-        if (!isNewSearch) return;
-        
+
         let aborted = false;
         setLoading(true);
-        
+        setOptions([]);
+        setCurrentPage(1);
+
         async function searchOptions() {
             try {
                 const result = await searchAttributes(debouncedSearch, ITEMS_PER_PAGE, 0);
                 if (!aborted) {
-                    const newOptions = result.items.map((a) => ({ key: a.key, name: a.name }));
-                    setOptions(newOptions); // Reset options for new search
+                    const newOptions = result.items.map((a) => ({key: a.key, name: a.name}));
+                    setOptions(newOptions);
                     setHasMore(result.items.length === ITEMS_PER_PAGE && result.total > ITEMS_PER_PAGE);
-                    setCurrentPage(1);
                 }
             } catch {
                 if (!aborted) setOptions([]);
@@ -103,37 +91,26 @@ export default function AttributeInput({ value, onChange }: Props) {
                 if (!aborted) setLoading(false);
             }
         }
-        
+
         searchOptions();
-        return () => { aborted = true; };
-    }, [debouncedSearch, ITEMS_PER_PAGE, open, searchQuery, currentPage, options.length]);
+        return () => {
+            aborted = true;
+        };
+    }, [debouncedSearch]);
 
     // Load more options when scrolling
     const loadMore = useCallback(async () => {
         if (loadingMore || !hasMore) return;
-        
+
         setLoadingMore(true);
         try {
             const query = debouncedSearch || "";
             const offset = currentPage * ITEMS_PER_PAGE;
             const result = await searchAttributes(query, ITEMS_PER_PAGE, offset);
-            
-            const newOptions = result.items.map((a) => ({ key: a.key, name: a.name }));
-            
-            // Use functional update to avoid re-rendering issues
-            setOptions(prev => {
-                const combined = [...prev, ...newOptions];
-                // Deduplicate based on key to prevent duplicates
-                const seen = new Set();
-                return combined.filter(option => {
-                    if (seen.has(option.key)) {
-                        return false;
-                    }
-                    seen.add(option.key);
-                    return true;
-                });
-            });
-            
+
+            const newOptions = result.items.map((a) => ({key: a.key, name: a.name}));
+
+            setOptions(prev => [...prev, ...newOptions]);
             setHasMore(result.items.length === ITEMS_PER_PAGE && (offset + ITEMS_PER_PAGE) < result.total);
             setCurrentPage(prev => prev + 1);
         } catch {
@@ -141,12 +118,12 @@ export default function AttributeInput({ value, onChange }: Props) {
         } finally {
             setLoadingMore(false);
         }
-    }, [loadingMore, hasMore, debouncedSearch, currentPage, ITEMS_PER_PAGE]);
+    }, [loadingMore, hasMore, debouncedSearch, currentPage]);
 
     // Handle scroll events with debouncing to prevent excessive calls
     const handleScroll = useCallback((e: React.UIEvent<HTMLDivElement>) => {
-        const { scrollTop, scrollHeight, clientHeight } = e.currentTarget;
-        
+        const {scrollTop, scrollHeight, clientHeight} = e.currentTarget;
+
         // Only trigger loadMore when near the bottom and not already loading
         if (scrollHeight - scrollTop <= clientHeight * 1.5 && !loadingMore) {
             loadMore();
@@ -154,11 +131,11 @@ export default function AttributeInput({ value, onChange }: Props) {
     }, [loadMore, loadingMore]);
 
     const attributeMap = useAttributeMap();
-    
+
     // Try to find the selected option in the local options first, then fall back to the global attribute map
-    const selectedOption = options.find(option => option.key === value) || 
-        (value && attributeMap[value] ? { key: value, name: attributeMap[value].name } : null);
-    
+    const selectedOption = options.find(option => option.key === value) ||
+        (value && attributeMap[value] ? {key: value, name: attributeMap[value].name} : null);
+
     return (
         <Popover open={open} onOpenChange={setOpen}>
             <PopoverTrigger asChild>
@@ -166,27 +143,29 @@ export default function AttributeInput({ value, onChange }: Props) {
                     variant="outline"
                     role="combobox"
                     aria-expanded={open}
-                    className="w-full justify-between"
+                    className="w-full justify-between text-left"
                 >
-                    {selectedOption ? (
-                        <span className="truncate">
-                            {selectedOption.name}
-                            <span className="ml-2 text-xs text-muted-foreground">({selectedOption.key})</span>
-                        </span>
-                    ) : (
-                        <span className="text-muted-foreground">Select attribute...</span>
-                    )}
-                    <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                    <span className="flex-1 truncate text-left">
+                        {selectedOption ? (
+                            <>
+                                {selectedOption.name}
+                                <span className="ml-2 text-xs text-muted-foreground">({selectedOption.key})</span>
+                            </>
+                        ) : (
+                            <span className="text-muted-foreground">Select attribute...</span>
+                        )}
+                    </span>
+                    <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50"/>
                 </Button>
             </PopoverTrigger>
             <PopoverContent className="w-full p-0" align="start">
                 <Command>
-                    <CommandInput 
-                        placeholder="Search attributes..." 
+                    <CommandInput
+                        placeholder="Search attributes..."
                         value={searchQuery}
                         onValueChange={setSearchQuery}
                     />
-                    <CommandList 
+                    <CommandList
                         ref={scrollRef}
                         onScroll={handleScroll}
                         className="max-h-[300px] overflow-y-auto"
@@ -194,7 +173,7 @@ export default function AttributeInput({ value, onChange }: Props) {
                         <CommandEmpty>
                             {loading ? (
                                 <div className="flex items-center justify-center py-4">
-                                    <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                                    <Loader2 className="h-4 w-4 animate-spin mr-2"/>
                                     <span>Searching...</span>
                                 </div>
                             ) : (
@@ -226,7 +205,7 @@ export default function AttributeInput({ value, onChange }: Props) {
                             ))}
                             {loadingMore && (
                                 <div className="flex items-center justify-center py-2">
-                                    <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                                    <Loader2 className="h-4 w-4 animate-spin mr-2"/>
                                     <span className="text-sm text-muted-foreground">Loading more...</span>
                                 </div>
                             )}

@@ -4,8 +4,8 @@ import "./globals.css";
 import Vitals from "./components/Vitals";
 import ClientErrorBoundary from "./components/ClientErrorBoundary";
 import QueryProvider from "./providers/QueryProvider";
-import { ThemeProvider } from "./providers/ThemeProvider";
-import { Toaster } from "sonner";
+import {ThemeProvider} from "./providers/ThemeProvider";
+import {Toaster} from "sonner";
 
 const geistSans = Geist({
     variable: "--font-geist-sans",
@@ -38,21 +38,21 @@ export default function RootLayout({children}: Readonly<{
         >
             <Vitals/>
             <QueryProvider>
-                  <ClientErrorBoundary>
-                      {children}
-                  </ClientErrorBoundary>
-                  <Toaster 
+                <ClientErrorBoundary>
+                    {children}
+                </ClientErrorBoundary>
+                <Toaster
                     position="top-right"
                     expand={false}
                     richColors
                     closeButton
                     toastOptions={{
-                      duration: 5000,
-                      style: {
-                        fontSize: '14px',
-                      },
+                        duration: 5000,
+                        style: {
+                            fontSize: '14px',
+                        },
                     }}
-                  />
+                />
             </QueryProvider>
         </ThemeProvider>
         </body>

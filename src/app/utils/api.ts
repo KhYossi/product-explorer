@@ -1,9 +1,10 @@
 import {Product} from "../types/product";
 import {SupplierAttribute} from "../types/attribute";
-mport type {InternalQuerySort} from "../types/query-engine/common";
+import type {InternalQuerySort} from "../types/query-engine/common";
 import {InternalQueryResponse} from "../types/query-engine/common";
 import {ProductQuery} from "../types/query-engine/product";
 import {SupplierAttributeQuery} from "../types/query-engine/attribute";
+import LZString from "lz-string";
 
 export type ApiError = {
     status: number;
@@ -13,85 +14,69 @@ export type ApiError = {
 
 function withTrace(init?: RequestInit): RequestInit {
     const headers = new Headers(init?.headers);
-    try {
+    if (typeof crypto !== 'undefined' && crypto.randomUUID) {
         headers.set("x-trace-id", crypto.randomUUID());
-    } catch {
-        // ignore if crypto unsupported
     }
-    return {
-        ...init,
-        headers,
-    };
+    return { ...init, headers };
 }
 
 async function handleResponse<T>(res: Response): Promise<T> {
     if (!res.ok) {
-        let details: unknown;
+        const text = await res.text().catch(() => '');
+        let details: unknown = text;
+        let message = res.statusText || "Request failed";
+        
         try {
-            const text = await res.text();
-            try {
-                details = text ? JSON.parse(text) : undefined;
-            } catch {
-                details = text;
+            const parsed = JSON.parse(text);
+            details = parsed;
+            if (parsed?.error && typeof parsed.error === "string") {
+                message = parsed.error;
             }
         } catch {
-            // swallow parse errors, keep details undefined
-            details = undefined;
+            // Use text as details if not JSON
         }
 
-        let message = res.statusText || "Request failed";
-        if (details && typeof details === "object" && "error" in details) {
-            const maybe = (details as { error?: unknown }).error;
-            if (typeof maybe === "string" && maybe) message = maybe;
-        }
-
-        throw {
-            status: res.status,
-            message,
-            details,
-        };
+        throw { status: res.status, message, details };
     }
-    return (await res.json()) as T;
+    return res.json();
 }
 
 async function fetchWithRetry<T>(input: string, init: RequestInit, retries = 3, backoffMs = 300): Promise<T> {
-    let attempt = 0;
-    let lastError: unknown = undefined;
-    while (attempt <= retries) {
+    for (let attempt = 0; attempt <= retries; attempt++) {
         try {
             const res = await fetch(input, withTrace(init));
             return await handleResponse<T>(res);
-        } catch (e) {
-            lastError = e;
-            if (attempt === retries) break;
-            const delay = backoffMs * Math.pow(2, attempt); // exponential backoff
-            await new Promise((r) => setTimeout(r, delay));
-            attempt += 1;
+        } catch (error) {
+            if (attempt === retries) {
+                throw error instanceof Error ? error : new Error("Request failed after retries");
+            }
+            await new Promise(resolve => setTimeout(resolve, backoffMs * Math.pow(2, attempt)));
         }
     }
-    throw lastError instanceof Error ? lastError : new Error("Request failed after retries");
+    throw new Error("Request failed after retries");
 }
 
-const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || ""; // same origin
+const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "";
+
+const postOptions = (body: unknown): RequestInit => ({
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+});
 
 export function fetchProducts(query: ProductQuery): Promise<InternalQueryResponse<Product>> {
-    return fetchWithRetry<InternalQueryResponse<Product>>(`${baseUrl}/api/products`, {
-        method: "POST",
-        body: JSON.stringify(query),
-    });
+    return fetchWithRetry(`${baseUrl}/api/products`, postOptions(query));
 }
 
 export function fetchAttributes(query: SupplierAttributeQuery): Promise<InternalQueryResponse<SupplierAttribute>> {
-    return fetchWithRetry<InternalQueryResponse<SupplierAttribute>>(`${baseUrl}/api/attributes`, {
-        method: "POST",
-        body: JSON.stringify(query),
-    });
+    return fetchWithRetry(`${baseUrl}/api/attributes`, postOptions(query));
 }
 
 export type SavedView = {
     name: string;
     filter: ProductQuery["filter"];
     columns: string[];
+    columnMetadata?: Record<string, { name: string; type: string }>;
 };
 
 export type SavedViewMap = Record<string, SavedView>;
@@ -102,12 +87,7 @@ function readViewsMap(): SavedViewMap {
     if (typeof window === "undefined") return {};
     try {
         const raw = localStorage.getItem(SAVED_VIEWS_KEY);
-        if (!raw) return {};
-        const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed === "object") {
-            return parsed as SavedViewMap;
-        }
-        return {};
+        return raw ? JSON.parse(raw) : {};
     } catch {
         return {};
     }
@@ -118,65 +98,84 @@ export function getSavedViews(): SavedView[] {
     return Object.values(map);
 }
 
-export function saveView(view: SavedView) {
+function updateViewsMap(updater: (map: SavedViewMap) => void) {
     if (typeof window === "undefined") return;
     const map = readViewsMap();
-    map[view.name] = view;
+    updater(map);
     localStorage.setItem(SAVED_VIEWS_KEY, JSON.stringify(map));
+}
+
+export function saveView(view: SavedView) {
+    updateViewsMap(map => { map[view.name] = view; });
 }
 
 export function deleteView(name: string) {
-    if (typeof window === "undefined") return;
-    const map = readViewsMap();
-    delete map[name];
-    localStorage.setItem(SAVED_VIEWS_KEY, JSON.stringify(map));
+    updateViewsMap(map => { delete map[name]; });
 }
 
-// Simple hash function for creating shorter URLs
-function simpleHash(str: string): string {
-    let hash = 0;
-    for (let i = 0; i < str.length; i++) {
-        const char = str.charCodeAt(i);
-        hash = ((hash << 5) - hash) + char;
-        hash = hash & hash; // Convert to 32-bit integer
+// Mapping for MongoDB operators only (keys are left as-is for better LZ-String compression)
+const COMPRESS_MAP: Record<string, string> = {
+    // MongoDB operators
+    '$eq': 'e',
+    '$ne': 'ne',
+    '$regex': 'r',
+    '$gt': 'g',
+    '$gte': 'ge',
+    '$lt': 'l',
+    '$lte': 'le',
+    '$in': 'i',
+    '$exists': 'x'
+};
+
+const DECOMPRESS_MAP: Record<string, string> = Object.fromEntries(
+    Object.entries(COMPRESS_MAP).map(([k, v]) => [v, k])
+);
+
+function compressObject(obj: unknown): unknown {
+    if (obj === null || typeof obj !== 'object') {
+        return COMPRESS_MAP[obj as string] || obj;
     }
-    return Math.abs(hash).toString(36);
-}
-
-// Persistent cache for state hashes using localStorage
-const STATE_CACHE_KEY = 'trustana_state_cache';
-
-function getStateCache(): Map<string, unknown> {
-    if (typeof window === 'undefined') return new Map();
-    try {
-        const cached = localStorage.getItem(STATE_CACHE_KEY);
-        if (cached) {
-            const entries = JSON.parse(cached);
-            return new Map(entries);
-        }
-    } catch (e) {
-        console.warn('Failed to load state cache from localStorage:', e);
+    
+    if (Array.isArray(obj)) {
+        return obj.map(compressObject);
     }
-    return new Map();
-}
-
-function saveStateCache(cache: Map<string, unknown>) {
-    if (typeof window === 'undefined') return;
-    try {
-        const entries = Array.from(cache.entries());
-        localStorage.setItem(STATE_CACHE_KEY, JSON.stringify(entries));
-    } catch (e) {
-        console.warn('Failed to save state cache to localStorage:', e);
+    
+    const compressed: Record<string, unknown> = {};
+    for (const [key, value] of Object.entries(obj)) {
+        const compressedKey = COMPRESS_MAP[key] || key;
+        compressed[compressedKey] = compressObject(value);
     }
+    return compressed;
 }
 
-let stateCache = getStateCache();
+function decompressObject(obj: unknown): unknown {
+    if (obj === null || typeof obj !== 'object') {
+        return DECOMPRESS_MAP[obj as string] || obj;
+    }
+    
+    if (Array.isArray(obj)) {
+        return obj.map(decompressObject);
+    }
+    
+    const decompressed: Record<string, unknown> = {};
+    for (const [key, value] of Object.entries(obj)) {
+        const decompressedKey = DECOMPRESS_MAP[key] || key;
+        decompressed[decompressedKey] = decompressObject(value);
+    }
+    return decompressed;
+}
 
 export function encodeFilterToUrl(filter: ProductQuery["filter"], columns: string[], searchParams: URLSearchParams, sort?: InternalQuerySort, attributeMap?: Record<string, { name: string; type: string }>) {
-    // Include attribute metadata for columns to avoid API fetches when loading shared URLs
+    // Limit columns and filter rules to prevent URL bloat
+    const limitedColumns = columns.slice(0, 30);
+    const limitedFilter = filter ? Object.fromEntries(
+        Object.entries(filter).slice(0, 30)
+    ) : filter;
+    
+    // Only include metadata that's actually needed
     const columnMetadata: Record<string, { name: string; type: string }> = {};
     if (attributeMap) {
-        columns.forEach(col => {
+        limitedColumns.forEach(col => {
             if (attributeMap[col]) {
                 columnMetadata[col] = {
                     name: attributeMap[col].name,
@@ -186,21 +185,26 @@ export function encodeFilterToUrl(filter: ProductQuery["filter"], columns: strin
         });
     }
     
-    const state = { 
-        filter, 
-        columns, 
-        sort,
-        ...(Object.keys(columnMetadata).length > 0 && { columnMetadata })
-    };
+    // Build minimal state object (keeping original property names)
+    const state: Record<string, unknown> = {};
+    if (limitedFilter && Object.keys(limitedFilter).length > 0) {
+        state.filter = compressObject(limitedFilter); // Only compress operators
+    }
+    if (limitedColumns && limitedColumns.length > 0) {
+        state.columns = limitedColumns;
+    }
+    if (sort) {
+        state.sort = sort;
+    }
+    if (Object.keys(columnMetadata).length > 0) {
+        state.columnMetadata = columnMetadata;
+    }
     
     const raw = JSON.stringify(state);
+    const encoded = LZString.compressToEncodedURIComponent(raw);
     
-    // Always use hash-based approach for shorter URLs
-    const hash = simpleHash(raw);
-    stateCache.set(hash, state);
-    saveStateCache(stateCache); // Persist to localStorage
-    searchParams.set("s", hash); // Use short parameter name
-    searchParams.delete("state"); // Remove old parameter if it exists
+    searchParams.set("s", encoded);
+    searchParams.delete("state");
 }
 
 export function decodeFilterFromUrl(searchParams: URLSearchParams): {
@@ -209,29 +213,23 @@ export function decodeFilterFromUrl(searchParams: URLSearchParams): {
     sort?: InternalQuerySort;
     columnMetadata?: Record<string, { name: string; type: string }>;
 } {
-    // Try short hash format first
-    const hash = searchParams.get("s");
-    if (hash) {
-        // Refresh cache from localStorage if needed
-        if (stateCache.size === 0) {
-            stateCache = getStateCache();
+    const encoded = searchParams.get("s");
+    if (encoded) {
+        try {
+            const raw = LZString.decompressFromEncodedURIComponent(encoded);
+            if (raw) {
+                const state = JSON.parse(raw);
+                // Decompress operators in filter if present
+                if (state.filter) {
+                    state.filter = decompressObject(state.filter);
+                }
+                return state;
+            }
+        } catch {
+            // If decompression fails, return empty state
         }
-        
-        const cachedState = stateCache.get(hash);
-        if (cachedState) {
-            return cachedState;
-        }
-        // If hash not found in cache, fall back to empty state
-        console.warn('State hash not found in cache:', hash);
-        return {};
     }
     
-    // Fall back to full state format
-    const raw = searchParams.get("state");
-    if (!raw) return {};
-    try {
-        return JSON.parse(decodeURIComponent(raw));
-    } catch {
-        return {};
-    }
+    // No valid compressed state found
+    return {};
 }

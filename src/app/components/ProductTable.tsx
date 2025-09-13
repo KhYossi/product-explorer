@@ -13,7 +13,7 @@ import { AttributeTableCell } from "./table/TableCell";
 import { RichTextStyles } from "./table/RichTextStyles";
 
 interface Props {
-  listRef: RefObject<HTMLDivElement>;
+  listRef: RefObject<HTMLDivElement | null>;
   error: string | null;
   loading: boolean;
   products: Product[];
@@ -92,7 +92,12 @@ export default function ProductTable({
               <TableHead key={c} className="w-40">
                 <div className="flex items-center justify-between group">
                   <div className="flex items-center min-w-0 flex-1">
-                    <span className="capitalize truncate">{keyToName[c] ?? c}</span>
+                    <span 
+                      className="capitalize truncate" 
+                      title={keyToName[c] ?? c}
+                    >
+                      {keyToName[c] ?? c}
+                    </span>
                     <SortButton field={`attributes.${c}`} sort={sort} onChangeSort={onChangeSort} />
                   </div>
                   <Button

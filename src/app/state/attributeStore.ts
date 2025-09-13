@@ -34,7 +34,7 @@ export function getSnapshot(): AttributeState {
 }
 
 export function useAttributeMap(): Record<string, SupplierAttribute> {
-  const snap = useSyncExternalStore(subscribe, getSnapshot, () => ({ byKey: {} }));
+  const snap = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
   return snap.byKey;
 }
 
@@ -84,7 +84,7 @@ export async function searchAttributes(q: string, limit = 30, offset = 0): Promi
   if (searchCache[key]) return searchCache[key];
   
   // Return existing promise if request is in flight
-  if (searchPromises[key]) return searchPromises[key];
+  if (key in searchPromises) return searchPromises[key];
 
   // Create and cache the promise
   const promise = (async () => {

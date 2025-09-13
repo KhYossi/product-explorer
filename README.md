@@ -113,3 +113,4 @@ Feel free to use any AI tools to help you with the assignment. However, you will
 
 4. Can I design the UI however I want? Can I include any additional features?
    - Yes, go crazy, go wild, we love surprises.
+

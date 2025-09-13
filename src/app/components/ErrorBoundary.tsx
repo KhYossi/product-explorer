@@ -111,7 +111,7 @@ export class ErrorBoundary extends Component<Props, State> {
   };
 
   private logErrorToService = (error: Error, errorInfo: ErrorInfo): string => {
-    const eventId = `error_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+    const eventId = `error_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
     
     // Enhanced error logging
     const errorPayload = {
@@ -341,48 +341,5 @@ export class ErrorBoundary extends Component<Props, State> {
     return this.props.children;
   }
 }
-
-// Hook version for functional components
-export const useErrorHandler = () => {
-  const [error, setError] = React.useState<Error | null>(null);
-
-  const resetError = React.useCallback(() => {
-    setError(null);
-  }, []);
-
-  const captureError = React.useCallback((error: Error | string, errorInfo?: Record<string, unknown>) => {
-    const errorObj = typeof error === 'string' ? new Error(error) : error;
-    
-    // Log the error
-    console.error('useErrorHandler caught error:', errorObj, errorInfo);
-    
-    setError(errorObj);
-    
-    // Send to error tracking
-    fetch('/api/errors', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        eventId: `hook_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
-        message: errorObj.message,
-        stack: errorObj.stack,
-        timestamp: new Date().toISOString(),
-        context: errorInfo,
-        url: typeof window !== 'undefined' ? window.location.href : 'unknown',
-        source: 'useErrorHandler',
-      }),
-    }).catch(() => {
-      // Silently fail
-    });
-  }, []);
-
-  React.useEffect(() => {
-    if (error) {
-      throw error; // This will be caught by the nearest error boundary
-    }
-  }, [error]);
-
-  return { captureError, resetError, error };
-};
 
 export default ErrorBoundary;
