@@ -4,6 +4,7 @@ import "./globals.css";
 import Vitals from "./components/Vitals";
 import ClientErrorBoundary from "./components/ClientErrorBoundary";
 import QueryProvider from "./providers/QueryProvider";
+import { ThemeProvider } from "./providers/ThemeProvider";
 import { Toaster } from "sonner";
 
 const geistSans = Geist({
@@ -25,28 +26,35 @@ export default function RootLayout({children}: Readonly<{
     children: React.ReactNode;
 }>) {
     return (
-        <html lang="en">
+        <html lang="en" suppressHydrationWarning>
         <body
             className={`${geistSans.variable} ${geistMono.variable} antialiased`}
         >
-        <Vitals/>
-        <QueryProvider>
-              <ClientErrorBoundary>
-                  {children}
-              </ClientErrorBoundary>
-              <Toaster 
-                position="top-right"
-                expand={false}
-                richColors
-                closeButton
-                toastOptions={{
-                  duration: 5000,
-                  style: {
-                    fontSize: '14px',
-                  },
-                }}
-              />
-        </QueryProvider>
+        <ThemeProvider
+            attribute="class"
+            defaultTheme="system"
+            enableSystem
+            disableTransitionOnChange
+        >
+            <Vitals/>
+            <QueryProvider>
+                  <ClientErrorBoundary>
+                      {children}
+                  </ClientErrorBoundary>
+                  <Toaster 
+                    position="top-right"
+                    expand={false}
+                    richColors
+                    closeButton
+                    toastOptions={{
+                      duration: 5000,
+                      style: {
+                        fontSize: '14px',
+                      },
+                    }}
+                  />
+            </QueryProvider>
+        </ThemeProvider>
         </body>
         </html>
     );

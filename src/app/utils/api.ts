@@ -1,5 +1,6 @@
 import {Product} from "../types/product";
 import {SupplierAttribute} from "../types/attribute";
+mport type {InternalQuerySort} from "../types/query-engine/common";
 import {InternalQueryResponse} from "../types/query-engine/common";
 import {ProductQuery} from "../types/query-engine/product";
 import {SupplierAttributeQuery} from "../types/query-engine/attribute";
@@ -14,7 +15,7 @@ function withTrace(init?: RequestInit): RequestInit {
     const headers = new Headers(init?.headers);
     try {
         headers.set("x-trace-id", crypto.randomUUID());
-    } catch (_) {
+    } catch {
         // ignore if crypto unsupported
     }
     return {
@@ -25,7 +26,7 @@ function withTrace(init?: RequestInit): RequestInit {
 
 async function handleResponse<T>(res: Response): Promise<T> {
     if (!res.ok) {
-        let details: unknown = undefined;
+        let details: unknown;
         try {
             const text = await res.text();
             try {
@@ -33,7 +34,7 @@ async function handleResponse<T>(res: Response): Promise<T> {
             } catch {
                 details = text;
             }
-        } catch (_) {
+        } catch {
             // swallow parse errors, keep details undefined
             details = undefined;
         }
@@ -44,12 +45,11 @@ async function handleResponse<T>(res: Response): Promise<T> {
             if (typeof maybe === "string" && maybe) message = maybe;
         }
 
-        const err: ApiError = {
+        throw {
             status: res.status,
             message,
             details,
         };
-        throw err;
     }
     return (await res.json()) as T;
 }
@@ -108,7 +108,7 @@ function readViewsMap(): SavedViewMap {
             return parsed as SavedViewMap;
         }
         return {};
-    } catch (_) {
+    } catch {
         return {};
     }
 }
@@ -132,19 +132,101 @@ export function deleteView(name: string) {
     localStorage.setItem(SAVED_VIEWS_KEY, JSON.stringify(map));
 }
 
-import type { InternalQuerySort } from "../types/query-engine/common";
+// Simple hash function for creating shorter URLs
+function simpleHash(str: string): string {
+    let hash = 0;
+    for (let i = 0; i < str.length; i++) {
+        const char = str.charCodeAt(i);
+        hash = ((hash << 5) - hash) + char;
+        hash = hash & hash; // Convert to 32-bit integer
+    }
+    return Math.abs(hash).toString(36);
+}
 
-export function encodeFilterToUrl(filter: ProductQuery["filter"], columns: string[], searchParams: URLSearchParams, sort?: InternalQuerySort) {
-    const state = {filter, columns, sort};
+// Persistent cache for state hashes using localStorage
+const STATE_CACHE_KEY = 'trustana_state_cache';
+
+function getStateCache(): Map<string, unknown> {
+    if (typeof window === 'undefined') return new Map();
+    try {
+        const cached = localStorage.getItem(STATE_CACHE_KEY);
+        if (cached) {
+            const entries = JSON.parse(cached);
+            return new Map(entries);
+        }
+    } catch (e) {
+        console.warn('Failed to load state cache from localStorage:', e);
+    }
+    return new Map();
+}
+
+function saveStateCache(cache: Map<string, unknown>) {
+    if (typeof window === 'undefined') return;
+    try {
+        const entries = Array.from(cache.entries());
+        localStorage.setItem(STATE_CACHE_KEY, JSON.stringify(entries));
+    } catch (e) {
+        console.warn('Failed to save state cache to localStorage:', e);
+    }
+}
+
+let stateCache = getStateCache();
+
+export function encodeFilterToUrl(filter: ProductQuery["filter"], columns: string[], searchParams: URLSearchParams, sort?: InternalQuerySort, attributeMap?: Record<string, { name: string; type: string }>) {
+    // Include attribute metadata for columns to avoid API fetches when loading shared URLs
+    const columnMetadata: Record<string, { name: string; type: string }> = {};
+    if (attributeMap) {
+        columns.forEach(col => {
+            if (attributeMap[col]) {
+                columnMetadata[col] = {
+                    name: attributeMap[col].name,
+                    type: attributeMap[col].type
+                };
+            }
+        });
+    }
+    
+    const state = { 
+        filter, 
+        columns, 
+        sort,
+        ...(Object.keys(columnMetadata).length > 0 && { columnMetadata })
+    };
+    
     const raw = JSON.stringify(state);
-    searchParams.set("state", encodeURIComponent(raw));
+    
+    // Always use hash-based approach for shorter URLs
+    const hash = simpleHash(raw);
+    stateCache.set(hash, state);
+    saveStateCache(stateCache); // Persist to localStorage
+    searchParams.set("s", hash); // Use short parameter name
+    searchParams.delete("state"); // Remove old parameter if it exists
 }
 
 export function decodeFilterFromUrl(searchParams: URLSearchParams): {
     filter?: ProductQuery["filter"];
     columns?: string[];
     sort?: InternalQuerySort;
+    columnMetadata?: Record<string, { name: string; type: string }>;
 } {
+    // Try short hash format first
+    const hash = searchParams.get("s");
+    if (hash) {
+        // Refresh cache from localStorage if needed
+        if (stateCache.size === 0) {
+            stateCache = getStateCache();
+        }
+        
+        const cachedState = stateCache.get(hash);
+        if (cachedState) {
+            return cachedState;
+        }
+        // If hash not found in cache, fall back to empty state
+        console.warn('State hash not found in cache:', hash);
+        return {};
+    }
+    
+    // Fall back to full state format
     const raw = searchParams.get("state");
     if (!raw) return {};
     try {

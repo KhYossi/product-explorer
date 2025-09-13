@@ -35,7 +35,7 @@ const ColumnSelector = React.memo<Props>(({ columns, onToggleColumn }) => {
           setItems(found.map((a) => ({ key: a.key, name: a.name })));
           setTotal(total);
         }
-      } catch (_) {
+      } catch {
         if (!aborted) {
           setItems([]);
           setTotal(0);

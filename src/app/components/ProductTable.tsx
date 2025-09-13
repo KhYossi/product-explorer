@@ -3,12 +3,14 @@
 import type { RefObject } from "react";
 import type { Product } from "../types/product";
 import { AttributeFieldType } from "../enums/attribute";
-import { formatCell, sanitizeHtml } from "../utils/format";
 import type { InternalQuerySort } from "../types/query-engine/common";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { ArrowUp, ArrowDown, ArrowUpDown, X, Loader2 } from "lucide-react";
+import { X, Loader2 } from "lucide-react";
+import { SortButton } from "./table/SortButton";
+import { AttributeTableCell } from "./table/TableCell";
+import { RichTextStyles } from "./table/RichTextStyles";
 
 interface Props {
   listRef: RefObject<HTMLDivElement>;
@@ -37,28 +39,6 @@ export default function ProductTable({
   sort,
   onChangeSort,
 }: Props) {
-  function nextSort(field: string): InternalQuerySort | undefined {
-    if (!sort || sort.field !== field) return { field, order: "ASC" };
-    if (sort.order === "ASC") return { field, order: "DESC" };
-    return undefined;
-  }
-  function renderSortButton(field: string) {
-    const isActive = sort?.field === field;
-    const SortIcon = !isActive ? ArrowUpDown : sort?.order === "ASC" ? ArrowUp : ArrowDown;
-    
-    return (
-      <Button
-        variant={isActive ? "default" : "ghost"}
-        size="sm"
-        className="h-6 w-6 p-0 ml-1"
-        title="Sort"
-        aria-label={`Sort by ${field}`}
-        onClick={() => onChangeSort(nextSort(field))}
-      >
-        <SortIcon className="h-3 w-3" />
-      </Button>
-    );
-  }
 
   if (error) {
     return (
@@ -79,7 +59,13 @@ export default function ProductTable({
   }
 
   return (
-    <div ref={listRef} className="border rounded-lg overflow-auto" style={{ maxHeight: "70vh" }}>
+    <>
+      <RichTextStyles />
+      <div 
+        ref={listRef} 
+        className="table-container border rounded-lg overflow-y-scroll overflow-x-auto"
+        style={{ maxHeight: "70vh" }}
+      >
       <Table className="table-fixed w-full">
         <TableHeader>
           <TableRow>
@@ -87,19 +73,19 @@ export default function ProductTable({
             <TableHead className="w-32">
               <div className="flex items-center">
                 SKU
-                {renderSortButton("skuId")}
+                <SortButton field="skuId" sort={sort} onChangeSort={onChangeSort} />
               </div>
             </TableHead>
             <TableHead className="w-28">
               <div className="flex items-center">
                 Created
-                {renderSortButton("createdAt")}
+                <SortButton field="createdAt" sort={sort} onChangeSort={onChangeSort} />
               </div>
             </TableHead>
             <TableHead className="w-28">
               <div className="flex items-center">
                 Updated
-                {renderSortButton("updatedAt")}
+                <SortButton field="updatedAt" sort={sort} onChangeSort={onChangeSort} />
               </div>
             </TableHead>
             {columns.map((c) => (
@@ -107,7 +93,7 @@ export default function ProductTable({
                 <div className="flex items-center justify-between group">
                   <div className="flex items-center min-w-0 flex-1">
                     <span className="capitalize truncate">{keyToName[c] ?? c}</span>
-                    {renderSortButton(`attributes.${c}`)}
+                    <SortButton field={`attributes.${c}`} sort={sort} onChangeSort={onChangeSort} />
                   </div>
                   <Button
                     variant="ghost"
@@ -148,24 +134,15 @@ export default function ProductTable({
               {columns.map((c) => {
                 const attr = p.attributes.find((a) => a.key === c);
                 const val = attr?.value as unknown;
-                if (keyToType[c] === AttributeFieldType.RICH_TEXT && typeof val === "string") {
-                  const safe = sanitizeHtml(val);
-                  return (
-                    <TableCell key={c} className="w-40">
-                      <div 
-                        className="prose prose-sm max-w-none overflow-hidden break-words text-sm"
-                        dangerouslySetInnerHTML={{ __html: safe }} 
-                      />
-                    </TableCell>
-                  );
-                }
-                const cellContent = formatCell(val);
+                const fieldType = keyToType[c];
+                
                 return (
-                  <TableCell key={c} className="w-40">
-                    <div className="truncate overflow-hidden text-ellipsis text-sm" title={String(cellContent)}>
-                      {cellContent}
-                    </div>
-                  </TableCell>
+                  <AttributeTableCell
+                    key={c}
+                    value={val}
+                    fieldType={fieldType}
+                    cellKey={c}
+                  />
                 );
               })}
             </TableRow>
@@ -184,5 +161,6 @@ export default function ProductTable({
         </TableBody>
       </Table>
     </div>
+    </>
   );
 }

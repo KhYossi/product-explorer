@@ -1,33 +1,36 @@
 'use client';
 
 import React, {useCallback, useEffect, useMemo, useRef, useState} from "react";
-import {
-    decodeFilterFromUrl,
-    deleteView,
-    encodeFilterToUrl,
-    getSavedViews,
-    saveView
-} from "./utils/api";
+import {decodeFilterFromUrl, deleteView, encodeFilterToUrl, getSavedViews, saveView} from "./utils/api";
 import type {InternalFilterValue, InternalQuerySort} from "./types/query-engine/common";
 import type {ProductQuery} from "./types/query-engine/product";
-import { AttributeFieldType } from "./enums/attribute";
-import ColumnSelector from "./components/ColumnSelector";
-import FilterBuilder from "./components/FilterBuilder";
-import SavedViews from "./components/SavedViews";
-import ProductTable from "./components/ProductTable";
-import PaginationControls from "./components/PaginationControls";
-import FilterPresets from "./components/FilterPresets";
-import type { FilterRule } from "./types/ui";
-import type { FilterPreset } from "./constants/filterPresets";
-import { useAttributeMap, ensureAttributeKeys } from "./state/attributeStore";
-import { useProducts } from "./hooks/useProducts";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { ErrorBoundary, useErrorHandler } from "./components/ErrorBoundary";
-import { useErrorNotification, useCommonErrorNotifications } from "./hooks/useErrorNotification";
+import {AttributeFieldType} from "./enums/attribute";
+import type {FilterRule} from "./types/ui";
+import type {FilterPreset} from "./constants/filterPresets";
+import {ensureAttributeKeys, upsertAttributes, useAttributeMap} from "./state/attributeStore";
+import {useProducts} from "./hooks/useProducts";
+import {useDebounce} from "./hooks/useDebounce";
+import {ErrorBoundary} from "./components/ErrorBoundary";
+import {useCommonErrorNotifications, useErrorNotification} from "./hooks/useErrorNotification";
+import {ThemeToggle} from "./components/ThemeToggle";
+import {Card, CardContent, CardDescription, CardHeader, CardTitle} from "@/components/ui/card";
+import FilterPresets from "@/app/components/FilterPresets";
+import {Label} from "@/components/ui/label";
+import {Input} from "@/components/ui/input";
+import FilterBuilder from "@/app/components/FilterBuilder";
+import {Button} from "@/components/ui/button";
+import ColumnSelector from "@/app/components/ColumnSelector";
+import SavedViews from "@/app/components/SavedViews";
+import ProductTable from "@/app/components/ProductTable";
+import PaginationControls from "@/app/components/PaginationControls";
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle
+} from "@/components/ui/dialog";
 
 const DEFAULT_LIMIT = 100;
 
@@ -50,7 +53,9 @@ function buildQuery(filterRules: FilterRule[], searchSku: string, offset: number
 
     // Group attribute filters under attributes
     const attributesFilter: Record<string, InternalFilterValue> = {};
-    for (const rule of filterRules) {
+    // Ensure filterRules is iterable
+    const safeFilterRules = Array.isArray(filterRules) ? filterRules : [];
+    for (const rule of safeFilterRules) {
         if (!rule.key) continue;
         const op = rule.operator;
         let val: unknown = rule.value;
@@ -84,32 +89,38 @@ function buildQuery(filterRules: FilterRule[], searchSku: string, offset: number
 
 const Home = React.memo(() => {
     const [columns, setColumns] = useState<string[]>(["name", "brand"]);
-    const [attributesLoaded, setAttributesLoaded] = useState(false);
     const [rules, setRules] = useState<FilterRule[]>([]);
     const [searchSku, setSearchSku] = useState("");
+    const debouncedSearchSku = useDebounce(searchSku, 500); // Debounce SKU search
     const [offset, setOffset] = useState(0);
     const [sort, setSort] = useState<InternalQuerySort | undefined>(undefined);
     const [saveDialogOpen, setSaveDialogOpen] = useState(false);
     const [viewName, setViewName] = useState("");
+    const [savedViews, setSavedViews] = useState(() => getSavedViews());
     const listRef = useRef<HTMLDivElement>(null!);
 
     const limit = DEFAULT_LIMIT;
     const attributeMap = useAttributeMap();
-    const { notifyError, notifySuccess } = useErrorNotification();
-    const { notifyNetworkError, notifyServerError } = useCommonErrorNotifications();
+    const {notifyError, notifySuccess} = useErrorNotification();
+    const {notifyNetworkError, notifyServerError} = useCommonErrorNotifications();
 
-    // Build query for React Query
-    const query = useMemo(() => 
-        buildQuery(rules, searchSku, offset, limit, sort), 
-        [rules, searchSku, offset, limit, sort]
-    );
+    // Create a debounced version of rule updates for the query
+    const debouncedRules = useDebounce(rules, 400);
 
-    // Use React Query for data fetching
-    const { data, isLoading, error, isError } = useProducts({ 
+    // Build query for React Query with debounced values
+    const query = useMemo(() => {
+        // Ensure debouncedRules is always an array to prevent iteration errors
+        const safeRules = debouncedRules || rules || [];
+        return buildQuery(safeRules, debouncedSearchSku, offset, limit, sort);
+    }, [debouncedRules, rules, debouncedSearchSku, offset, limit, sort]);
+
+    // Use React Query for data fetching with enabled check to prevent premature calls
+    const {data, isLoading, error, isError} = useProducts({
         query,
+        enabled: true, // Always enabled since query is stable
         onError: (error) => {
             const message = error.message.toLowerCase();
-            
+
             if (message.includes('network') || message.includes('fetch failed')) {
                 notifyNetworkError();
             } else if (message.includes('500') || message.includes('server')) {
@@ -136,20 +147,26 @@ const Home = React.memo(() => {
             ...columns,
             ...rules.map((r) => r.key).filter((k): k is string => Boolean(k))
         ]));
-        ensureAttributeKeys(keys).then(() => {
-            setAttributesLoaded(true);
-        }).catch(console.error);
+        if (keys.length > 0) {
+            ensureAttributeKeys(keys).catch(console.error);
+        }
     }, [columns, rules]);
 
-    // Eagerly load default attributes on mount
-    useEffect(() => {
-        ensureAttributeKeys(["name", "brand"]).catch(console.error);
-    }, []);
-
-    // Initialize from URL state
+    // Initialize from URL state and inject column metadata (run only once)
     useEffect(() => {
         const params = new URLSearchParams(window.location.search);
         const state = decodeFilterFromUrl(params);
+
+        // If we have column metadata in the URL, inject it into the attribute store
+        if (state.columnMetadata) {
+            const attributes = Object.entries(state.columnMetadata).map(([key, meta]) => ({
+                key,
+                name: meta.name,
+                type: meta.type,
+                updatedAt: new Date().toISOString() // Use current timestamp
+            }));
+            upsertAttributes(attributes);
+        }
         if (state.filter) {
             const attr = state.filter.attributes as Record<string, InternalFilterValue> | undefined;
             const initRules: FilterRule[] = [];
@@ -183,30 +200,45 @@ const Home = React.memo(() => {
         if (state.sort) setSort(state.sort);
     }, []);
 
-    // Update URL when query changes
+    // Update URL immediately when filters, columns, or sort changes
     useEffect(() => {
-        if (query.filter || query.sort) {
-            const params = new URLSearchParams(window.location.search);
-            encodeFilterToUrl(query.filter || {}, columns, params, sort);
+        // Always update URL when state changes (including empty filter states)
+        const params = new URLSearchParams(window.location.search);
+        const attributeMetadata = Object.fromEntries(
+            Object.entries(attributeMap).map(([key, attr]) => [key, {name: attr.name, type: attr.type}])
+        );
+        encodeFilterToUrl(query.filter || {}, columns, params, sort, attributeMetadata);
+
+        // Clear URL if no filters, columns are default, and no sort
+        const hasFilters = query.filter && (Object.keys(query.filter).length > 0 || searchSku);
+        const hasCustomColumns = columns.length !== 2 || !columns.includes('name') || !columns.includes('brand');
+        const hasSort = sort !== undefined;
+
+        if (!hasFilters && !hasCustomColumns && !hasSort) {
+            // Clear all URL parameters when back to default state
+            window.history.replaceState({}, "", window.location.pathname);
+        } else {
             const url = `${window.location.pathname}?${params.toString()}`;
             window.history.replaceState({}, "", url);
         }
-    }, [query, columns, sort]);
+    }, [query, columns, sort, attributeMap, searchSku]);
 
     const keyToName = useMemo(() => {
         const map: Record<string, string> = {};
         for (const k of columns) {
             const a = attributeMap[k];
-            if (a) map[k] = a.name;
+            // Provide the attribute name if available, otherwise use a formatted version of the key
+            map[k] = a?.name || k.charAt(0).toUpperCase() + k.slice(1).replace(/([A-Z])/g, ' $1');
         }
         return map;
     }, [attributeMap, columns]);
-    
+
     const keyToType = useMemo(() => {
         const map: Record<string, AttributeFieldType> = {};
         for (const k of columns) {
             const a = attributeMap[k];
-            if (a) map[k] = a.type;
+            // Provide the attribute type if available, otherwise default to TEXT
+            map[k] = a?.type || AttributeFieldType.TEXT;
         }
         return map;
     }, [attributeMap, columns]);
@@ -221,6 +253,7 @@ const Home = React.memo(() => {
     const updateRule = useCallback((idx: number, patch: Partial<FilterRule>) => {
         setRules((prevRules) => prevRules.map((rule, i) => (i === idx ? {...rule, ...patch} : rule)));
     }, []);
+
 
     const removeRule = useCallback((idx: number) => {
         setRules((prevRules) => prevRules.filter((_, i) => i !== idx));
@@ -243,20 +276,21 @@ const Home = React.memo(() => {
 
     const handleSaveView = useCallback(async () => {
         if (!viewName.trim()) return;
-        
+
         try {
             const query = buildQuery(rules, searchSku, offset, limit);
-            await saveView({name: viewName.trim(), filter: query.filter || {}, columns});
-            
+            const newView = {name: viewName.trim(), filter: query.filter || {}, columns};
+            await saveView(newView);
+
             setSaveDialogOpen(false);
             setViewName("");
-            
+
+            // Update the saved views state without reloading
+            setSavedViews(getSavedViews());
+
             notifySuccess('View saved successfully', {
                 description: `"${viewName.trim()}" has been saved to your views.`,
             });
-            
-            // Refresh the page to show the new saved view
-            setTimeout(() => window.location.reload(), 1000);
         } catch (error) {
             notifyError(error instanceof Error ? error : new Error('Failed to save view'), {
                 description: 'Could not save your view. Please try again.',
@@ -273,11 +307,19 @@ const Home = React.memo(() => {
         setViewName("");
     }, []);
 
-    const applyPreset = useCallback((preset: FilterPreset) => {
+    const applyPreset = useCallback(async (preset: FilterPreset) => {
         setRules(preset.rules);
         setSearchSku(preset.searchSku || "");
-        setColumns(preset.columns || ["name", "brand"]);
+        const newColumns = preset.columns || ["name", "brand"];
+        setColumns(newColumns);
         setOffset(0);
+
+        // Ensure attribute metadata is loaded for the preset columns
+        try {
+            await ensureAttributeKeys(newColumns);
+        } catch (error) {
+            console.warn('Failed to load attribute metadata for preset columns:', error);
+        }
     }, []);
 
     const handlePrevPage = useCallback(() => {
@@ -298,13 +340,16 @@ const Home = React.memo(() => {
         setSort(s);
     }, []);
 
-    const savedViews = useMemo(() => getSavedViews(), []);
 
     return (
         <div className="container mx-auto p-6 space-y-6">
-            <div className="mb-8">
-                <h1 className="text-3xl font-bold tracking-tight">Trustana Product Explorer</h1>
-                <p className="text-muted-foreground">Filter and explore product data with advanced query capabilities</p>
+            <div className="mb-8 flex items-center justify-between">
+                <div>
+                    <h1 className="text-3xl font-bold tracking-tight">Trustana Product Explorer</h1>
+                    <p className="text-muted-foreground">Filter and explore product data with advanced query
+                        capabilities</p>
+                </div>
+                <ThemeToggle/>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -316,19 +361,19 @@ const Home = React.memo(() => {
                             </CardHeader>
                             <CardContent className="space-y-4">
                                 <ErrorBoundary level="component">
-                                    <FilterPresets onApplyPreset={applyPreset} />
+                                    <FilterPresets onApplyPreset={applyPreset}/>
                                 </ErrorBoundary>
-                                
+
                                 <div className="space-y-2">
                                     <Label htmlFor="search_sku">Search SKU</Label>
-                                    <Input 
-                                        id="search_sku" 
-                                        value={searchSku} 
+                                    <Input
+                                        id="search_sku"
+                                        value={searchSku}
                                         onChange={(e) => {
                                             setSearchSku(e.target.value);
                                             setOffset(0);
-                                        }} 
-                                        placeholder="e.g. ABC123" 
+                                        }}
+                                        placeholder="e.g. ABC123"
                                     />
                                 </div>
                             </CardContent>
@@ -350,7 +395,7 @@ const Home = React.memo(() => {
                                         onRemoveRule={removeRule}
                                     />
                                 </ErrorBoundary>
-                                
+
                                 <div className="flex gap-2 pt-2 border-t">
                                     <Button onClick={resetFilters} variant="outline" size="sm">
                                         Reset All Filters
@@ -370,7 +415,7 @@ const Home = React.memo(() => {
                                 <CardDescription>Select which product attributes to display</CardDescription>
                             </CardHeader>
                             <CardContent>
-                                <ColumnSelector columns={columns} onToggleColumn={toggleColumn} />
+                                <ColumnSelector columns={columns} onToggleColumn={toggleColumn}/>
                             </CardContent>
                         </Card>
                     </ErrorBoundary>
@@ -380,7 +425,8 @@ const Home = React.memo(() => {
                             <Card>
                                 <CardHeader>
                                     <CardTitle className="text-lg">Saved Views</CardTitle>
-                                    <CardDescription>Quickly load previously saved filter configurations</CardDescription>
+                                    <CardDescription>Quickly load previously saved filter
+                                        configurations</CardDescription>
                                 </CardHeader>
                                 <CardContent>
                                     <SavedViews
@@ -395,7 +441,11 @@ const Home = React.memo(() => {
                                                         if (ops.length > 0) {
                                                             const op = ops[0] as FilterRule["operator"];
                                                             const val = (fv as InternalFilterValue)[op];
-                                                            rr.push({ key: k, operator: op, value: String(val as string | number | boolean | null) });
+                                                            rr.push({
+                                                                key: k,
+                                                                operator: op,
+                                                                value: String(val as string | number | boolean | null)
+                                                            });
                                                         }
                                                     }
                                                 }
@@ -410,7 +460,10 @@ const Home = React.memo(() => {
                                                 return rr;
                                             });
                                         }}
-                                        onDelete={(name) => { deleteView(name); location.reload(); }}
+                                        onDelete={(name) => {
+                                            deleteView(name);
+                                            setSavedViews(getSavedViews());
+                                        }}
                                     />
                                 </CardContent>
                             </Card>
@@ -487,12 +540,12 @@ const Home = React.memo(() => {
                                 autoFocus
                             />
                         </div>
-                        
+
                         <div className="text-sm text-muted-foreground space-y-1">
                             <p>This will save:</p>
                             <ul className="ml-4 space-y-1 list-disc">
                                 <li>{rules.length} filter rule{rules.length !== 1 ? 's' : ''}</li>
-                                {searchSku && <li>SKU search: "{searchSku}"</li>}
+                                {searchSku && <li>SKU search: &quot;{searchSku}&quot;</li>}
                                 <li>{columns.length} selected column{columns.length !== 1 ? 's' : ''}</li>
                             </ul>
                         </div>
