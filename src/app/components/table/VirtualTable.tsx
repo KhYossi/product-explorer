@@ -1,4 +1,4 @@
-import React, { memo } from 'react';
+import React, { memo, useRef, useEffect, useState } from 'react';
 
 import { useVirtualScrolling } from '@/app/hooks';
 import { Table, TableBody } from '@/components/ui/table';
@@ -11,10 +11,9 @@ import { ProductRow } from './ProductRow';
 import { ProductTableHeader } from './ProductTableHeader';
 
 // Virtual scrolling configuration
-const MIN_ROW_HEIGHT = 35;
-const BUFFER_SIZE = 5;
+const MIN_ROW_HEIGHT = 40; // Increased to account for larger content
+const BUFFER_SIZE = 15; // Larger buffer for variable heights
 const CONTAINER_MAX_HEIGHT = 70; // vh
-const CONTAINER_HEIGHT = 600; // Fixed height approximation (70vh = about 600px on typical screens)
 
 interface Props {
   products: OptimizedProduct[];
@@ -29,11 +28,24 @@ interface Props {
 
 export const VirtualTable = memo<Props>(
   ({ products, columns, keyToName, keyToType, offset, sort, onChangeSort, onRemoveColumn }) => {
+    const containerRef = useRef<HTMLDivElement>(null);
+    const [containerHeight, setContainerHeight] = useState(500);
+
+    // Simple container height measurement
+    useEffect(() => {
+      if (containerRef.current) {
+        const rect = containerRef.current.getBoundingClientRect();
+        if (rect.height > 0) {
+          setContainerHeight(Math.max(300, rect.height - 50)); // Account for header
+        }
+      }
+    }, [products.length]);
+
     const { startIndex, endIndex, offsetY, totalHeight, isVirtual, handleScroll } =
       useVirtualScrolling({
         itemCount: products.length,
         itemHeight: MIN_ROW_HEIGHT,
-        containerHeight: CONTAINER_HEIGHT,
+        containerHeight,
         bufferSize: BUFFER_SIZE,
       });
 
@@ -51,6 +63,7 @@ export const VirtualTable = memo<Props>(
 
     return (
       <div
+        ref={containerRef}
         className="table-container border rounded-lg overflow-auto w-full"
         style={{ maxHeight: `${CONTAINER_MAX_HEIGHT}vh` }}
         onScroll={handleScroll}
@@ -75,7 +88,7 @@ export const VirtualTable = memo<Props>(
                     <TableBody>
                       {visibleProducts.map((product, idx) => (
                         <ProductRow
-                          key={product.id}
+                          key={`${product.id}-${startIndex + idx}`}
                           product={product}
                           index={startIndex + idx}
                           offset={offset}

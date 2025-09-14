@@ -36,24 +36,39 @@ export const useVirtualScrolling = ({
 
   // Calculate virtual scrolling parameters
   const { startIndex, endIndex, offsetY, totalHeight } = useMemo(() => {
-    if (!isVirtual || containerHeight === 0) {
+    const totalHeight = itemCount * itemHeight;
+
+    if (!isVirtual || containerHeight === 0 || itemCount === 0) {
       return {
         startIndex: 0,
         endIndex: itemCount,
         offsetY: 0,
-        totalHeight: itemCount * itemHeight,
+        totalHeight,
       };
     }
 
     const visibleCount = Math.ceil(containerHeight / itemHeight);
-    const startIdx = Math.max(0, Math.floor(scrollTop / itemHeight) - bufferSize);
-    const endIdx = Math.min(itemCount, startIdx + visibleCount + 2 * bufferSize);
+    const maxScrollableHeight = Math.max(0, totalHeight - containerHeight);
+
+    // Conservative approach: use a larger buffer and ensure last items are always accessible
+    const largeBuffer = Math.max(bufferSize, 10); // At least 10 items buffer
+
+    // Basic calculation
+    let startIdx = Math.max(0, Math.floor(scrollTop / itemHeight) - largeBuffer);
+    let endIdx = Math.min(itemCount, startIdx + visibleCount + 2 * largeBuffer);
+
+    // When scrolled near the bottom, force showing the last items
+    const scrolledToBottom = scrollTop >= maxScrollableHeight * 0.85; // 85% threshold
+    if (scrolledToBottom) {
+      endIdx = itemCount;
+      startIdx = Math.max(0, itemCount - visibleCount - largeBuffer);
+    }
 
     return {
       startIndex: startIdx,
       endIndex: endIdx,
       offsetY: startIdx * itemHeight,
-      totalHeight: itemCount * itemHeight,
+      totalHeight,
     };
   }, [itemCount, itemHeight, containerHeight, scrollTop, bufferSize, isVirtual]);
 

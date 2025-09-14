@@ -46,6 +46,7 @@ export default function SavedViews({ views, onApply, onDelete }: Props) {
               size="sm"
               className="h-7 w-7 p-0 text-muted-foreground hover:text-destructive"
               aria-label={`Delete ${v.name}`}
+              data-testid={`delete-view-${v.name}`}
             >
               <X className="h-3 w-3" />
             </Button>
