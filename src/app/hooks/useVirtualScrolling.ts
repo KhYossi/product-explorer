@@ -16,7 +16,6 @@ interface VirtualScrollingResult {
   totalHeight: number;
   isVirtual: boolean;
   handleScroll: (e: React.UIEvent<HTMLDivElement>) => void;
-  setContainerHeight: (height: number) => void;
 }
 
 /**
@@ -33,7 +32,7 @@ export const useVirtualScrolling = ({
   const [scrollTop, setScrollTop] = useState(0);
 
   // Determine if we should use virtual scrolling
-  const isVirtual = itemCount > threshold;
+  const isVirtual = itemCount > threshold && containerHeight > 0;
 
   // Calculate virtual scrolling parameters
   const { startIndex, endIndex, offsetY, totalHeight } = useMemo(() => {
@@ -65,11 +64,6 @@ export const useVirtualScrolling = ({
     }
   }, [isVirtual]);
 
-  // Container height setter
-  const setContainerHeight = useCallback((height: number) => {
-    // This would typically be handled by the parent component
-    // but included here for API completeness
-  }, []);
 
   return {
     scrollTop,
@@ -78,7 +72,6 @@ export const useVirtualScrolling = ({
     offsetY,
     totalHeight,
     isVirtual,
-    handleScroll,
-    setContainerHeight
+    handleScroll
   };
 };

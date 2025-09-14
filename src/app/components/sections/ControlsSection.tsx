@@ -27,7 +27,7 @@ interface Props {
   totalFilters: number;
 }
 
-export const ControlsSection: React.FC<Props> = ({
+const ControlsSection: React.FC<Props> = ({
   searchSku,
   onSearchSkuChange,
   rules,
@@ -108,3 +108,5 @@ export const ControlsSection: React.FC<Props> = ({
     </Card>
   );
 };
+
+export default ControlsSection;

@@ -110,7 +110,7 @@ export const useFilterSync = () => {
       const url = `${window.location.pathname}?${params.toString()}`;
       window.history.replaceState({}, "", url);
     }
-  }, [state.rules, state.columns, state.searchSku, state.sort, attributeMap, state.isInitialized]);
+  }, [state.rules, state.columns, state.searchSku, state.sort, state.limit, attributeMap, state.isInitialized]);
 
   // Ensure attribute metadata for columns and rules
   useEffect(() => {

@@ -10,7 +10,7 @@ interface Props {
   onDeleteView: (name: string) => void;
 }
 
-export const SavedViewsSection: React.FC<Props> = ({
+const SavedViewsSection: React.FC<Props> = ({
   savedViews,
   onApplyView,
   onDeleteView
@@ -32,3 +32,5 @@ export const SavedViewsSection: React.FC<Props> = ({
     </Card>
   );
 };
+
+export default SavedViewsSection;

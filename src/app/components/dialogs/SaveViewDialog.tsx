@@ -40,7 +40,7 @@ interface Props {
   onCancel: () => void;
 }
 
-export const SaveViewDialog: React.FC<Props> = ({
+const SaveViewDialog: React.FC<Props> = ({
   open,
   viewName,
   rulesCount,
@@ -105,3 +105,5 @@ export const SaveViewDialog: React.FC<Props> = ({
     </Dialog>
   );
 };
+
+export default SaveViewDialog;

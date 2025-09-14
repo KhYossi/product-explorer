@@ -28,7 +28,6 @@ export default function AttributeInput({value, onChange}: Props) {
     const [hasMore, setHasMore] = useState(true);
     const [currentPage, setCurrentPage] = useState(0);
     const debouncedSearch = useDebounce(searchQuery, 300);
-    const scrollRef = useRef<HTMLDivElement>(null);
     const optionsLengthRef = useRef(0);
     const searchQueryRef = useRef("");
     const ITEMS_PER_PAGE = 30;
@@ -168,7 +167,6 @@ export default function AttributeInput({value, onChange}: Props) {
                         onValueChange={setSearchQuery}
                     />
                     <CommandList
-                        ref={scrollRef}
                         onScroll={handleScroll}
                         className="max-h-[300px] overflow-y-auto"
                     >

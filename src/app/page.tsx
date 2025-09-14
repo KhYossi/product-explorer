@@ -29,12 +29,12 @@ import type {Product} from "./types/product";
 import {useFilterState} from "./providers/FilterStateProvider";
 import {useFilterSync} from "./hooks/useFilterSync";
 
-// UI Components
+// UI Components - Lazy loaded for better performance
 import {ThemeToggle} from "./components/ThemeToggle";
-import {ControlsSection} from "@/app/components/sections/ControlsSection";
-import {ResultsSection} from "@/app/components/sections/ResultsSection";
-import {SavedViewsSection} from "@/app/components/sections/SavedViewsSection";
-import {SaveViewDialog} from "@/app/components/dialogs/SaveViewDialog";
+const ControlsSection = React.lazy(() => import("@/app/components/sections/ControlsSection"));
+const ResultsSection = React.lazy(() => import("@/app/components/sections/ResultsSection"));
+const SavedViewsSection = React.lazy(() => import("@/app/components/sections/SavedViewsSection"));
+const SaveViewDialog = React.lazy(() => import("@/app/components/dialogs/SaveViewDialog"));
 
 /**
  * Main App Logic Component (inside provider)
@@ -111,7 +111,7 @@ const AppContent: React.FC = () => {
             notifySuccess('View deleted successfully', {
                 description: `"${viewName}" has been removed from your saved views.`,
             });
-        } catch (error) {
+        } catch {
             notifyError(new Error('Failed to delete view'), {
                 description: 'Could not delete the view. Please try again.',
                 action: {
@@ -123,7 +123,7 @@ const AppContent: React.FC = () => {
     };
 
     return (
-        <div className="container mx-auto p-6 space-y-6">
+        <div className="container mx-auto p-6 space-y-6 max-w-none">
             <div className="mb-8 flex items-center justify-between">
                 <div>
                     <h1 className="text-3xl font-bold tracking-tight">Trustana Product Explorer</h1>
@@ -133,9 +133,10 @@ const AppContent: React.FC = () => {
                 <ThemeToggle/>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-3 2xl:grid-cols-4 gap-6">
                 <div className="lg:col-span-1 space-y-6">
-                    <ControlsSection
+                    <React.Suspense fallback={<div className="p-4 text-center text-muted-foreground">Loading controls...</div>}>
+                        <ControlsSection
                         searchSku={state.searchSku}
                         onSearchSkuChange={(value) => dispatch({type: 'SET_SEARCH_SKU', payload: value})}
                         rules={state.rules}
@@ -148,20 +149,23 @@ const AppContent: React.FC = () => {
                         onOpenSaveDialog={actions.openSaveDialog}
                         onResetFilters={actions.resetFilters}
                         totalFilters={state.rules.length}
-                    />
+                        />
+                    </React.Suspense>
 
                     {state.savedViews.length > 0 && (
-                        <SavedViewsSection
+                        <React.Suspense fallback={<div className="p-4 text-center text-muted-foreground">Loading saved views...</div>}>
+                            <SavedViewsSection
                             savedViews={state.savedViews}
                             onApplyView={handleApplyView}
                             onDeleteView={handleDeleteWithNotification}
-                        />
+                            />
+                        </React.Suspense>
                     )}
                 </div>
 
-                <div className="lg:col-span-2">
-                    <ResultsSection
-                        listRef={React.useRef<HTMLDivElement>(null)}
+                <div className="lg:col-span-2 2xl:col-span-3">
+                    <React.Suspense fallback={<div className="border rounded-lg p-12 text-center text-muted-foreground">Loading results...</div>}>
+                        <ResultsSection
                         loading={isLoading}
                         error={isError ? String(error) : null}
                         products={products}
@@ -178,11 +182,13 @@ const AppContent: React.FC = () => {
                         onNextPage={actions.nextPage}
                         onSetLimit={actions.setLimit}
                         onGoToPage={actions.goToPage}
-                    />
+                        />
+                    </React.Suspense>
                 </div>
             </div>
 
-            <SaveViewDialog
+            <React.Suspense fallback={null}>
+                <SaveViewDialog
                 open={state.saveDialogOpen}
                 viewName={state.viewName}
                 rulesCount={state.rules.length}
@@ -192,7 +198,8 @@ const AppContent: React.FC = () => {
                 onViewNameChange={(name) => dispatch({type: 'SET_VIEW_NAME', payload: name})}
                 onSave={handleSaveWithNotification}
                 onCancel={actions.closeSaveDialog}
-            />
+                />
+            </React.Suspense>
         </div>
     );
 };

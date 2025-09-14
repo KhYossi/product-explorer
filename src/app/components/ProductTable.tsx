@@ -1,6 +1,5 @@
 'use client';
 
-import type { RefObject } from "react";
 import { Loader2 } from "lucide-react";
 import type { Product } from "../types/product";
 import { AttributeFieldType } from "../enums/attribute";
@@ -9,7 +8,6 @@ import { RichTextStyles, VirtualTable } from "./table";
 import { useOptimizedProducts } from "../hooks";
 
 interface Props {
-  listRef: RefObject<HTMLDivElement | null>;
   error: string | null;
   loading: boolean;
   products: Product[];
@@ -23,7 +21,6 @@ interface Props {
 }
 
 export default function ProductTable({
-  listRef,
   error,
   loading,
   products,
@@ -37,13 +34,6 @@ export default function ProductTable({
 }: Props) {
   // Optimize product data for rendering performance
   const optimizedProducts = useOptimizedProducts(products);
-
-  // Handle container ref forwarding
-  const handleContainerRef = (node: HTMLDivElement | null) => {
-    if (listRef) {
-      listRef.current = node;
-    }
-  };
 
   if (error) {
     return (
@@ -75,7 +65,6 @@ export default function ProductTable({
         sort={sort}
         onChangeSort={onChangeSort}
         onRemoveColumn={onRemoveColumn}
-        containerRef={handleContainerRef}
       />
     </>
   );

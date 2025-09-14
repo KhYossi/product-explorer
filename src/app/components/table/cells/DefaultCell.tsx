@@ -22,7 +22,7 @@ export const DefaultCell: React.FC<Props> = ({ value, cellKey, fieldType }) => {
       </TableCell>
     );
   }
-  
+
   return (
     <TableCell key={cellKey} className="w-40">
       <div className="truncate overflow-hidden text-ellipsis text-sm" title={String(cellContent)}>

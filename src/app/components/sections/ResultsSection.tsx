@@ -1,4 +1,4 @@
-import React, { RefObject } from 'react';
+import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Loader2 } from "lucide-react";
@@ -10,7 +10,6 @@ import type { InternalQuerySort } from "../../types/query-engine/common";
 import type { AttributeFieldType } from "../../enums/attribute";
 
 interface Props {
-  listRef: RefObject<HTMLDivElement | null>;
   loading: boolean;
   error: string | null;
   products: Product[];
@@ -29,8 +28,7 @@ interface Props {
   onGoToPage: (page: number) => void;
 }
 
-export const ResultsSection: React.FC<Props> = ({
-  listRef,
+const ResultsSection: React.FC<Props> = ({
   loading,
   error,
   products,
@@ -64,7 +62,6 @@ export const ResultsSection: React.FC<Props> = ({
       <CardContent className="space-y-4">
         <ErrorBoundary level="component">
           <ProductTable
-            listRef={listRef}
             error={error}
             loading={loading}
             products={products}
@@ -95,3 +92,5 @@ export const ResultsSection: React.FC<Props> = ({
     </Card>
   );
 };
+
+export default ResultsSection;
