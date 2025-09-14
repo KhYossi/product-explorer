@@ -1,10 +1,7 @@
 #!/bin/bash
-
 # Quality Check Script
 # Runs comprehensive quality checks for the codebase
-
 echo "🔍 Starting comprehensive quality checks..."
-
 # Colors for output
 RED='\033[0;31m'
 GREEN='\033[0;32m'

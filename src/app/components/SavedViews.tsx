@@ -1,9 +1,11 @@
 'use client';
 
-import type { SavedView } from "../utils/api";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { X, Eye } from "lucide-react";
+import { X, Eye } from 'lucide-react';
+
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+
+import type { SavedView } from '../utils/api';
 
 interface Props {
   views: SavedView[];
@@ -22,8 +24,11 @@ export default function SavedViews({ views, onApply, onDelete }: Props) {
 
   return (
     <div className="space-y-3">
-      {views.map((v) => (
-        <div key={v.name} className="flex items-center justify-between p-3 border rounded-lg bg-muted/30">
+      {views.map(v => (
+        <div
+          key={v.name}
+          className="flex items-center justify-between p-3 border rounded-lg bg-muted/30"
+        >
           <div className="flex items-center gap-2">
             <Eye className="h-4 w-4 text-muted-foreground" />
             <span className="font-medium text-sm">{v.name}</span>
@@ -32,12 +37,7 @@ export default function SavedViews({ views, onApply, onDelete }: Props) {
             </Badge>
           </div>
           <div className="flex items-center gap-1">
-            <Button
-              onClick={() => onApply(v)}
-              variant="outline"
-              size="sm"
-              className="text-xs h-7"
-            >
+            <Button onClick={() => onApply(v)} variant="outline" size="sm" className="text-xs h-7">
               Apply
             </Button>
             <Button

@@ -1,9 +1,10 @@
+import { ChevronDown, ChevronUp } from 'lucide-react';
 import React, { useState } from 'react';
-import { TableCell } from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { ChevronDown, ChevronUp } from "lucide-react";
+
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { TableCell } from '@/components/ui/table';
 
 interface Props {
   value: unknown[];
@@ -37,12 +38,10 @@ export const MultiSelectCell: React.FC<Props> = ({ value, cellKey }) => {
             className="text-xs max-w-[120px]"
             title={String(item)}
           >
-            <span className="truncate block">
-              {String(item)}
-            </span>
+            <span className="truncate block">{String(item)}</span>
           </Badge>
         ))}
-        
+
         {hasMoreItems && (
           <Popover open={isExpanded} onOpenChange={setIsExpanded}>
             <PopoverTrigger asChild>

@@ -1,13 +1,15 @@
 import React from 'react';
-import { AttributeFieldType } from "../../enums/attribute";
-import { 
-  RichTextCell, 
-  UrlCell, 
-  PriceCell, 
-  NumberCell, 
-  DateCell, 
-  MultiSelectCell, 
-  DefaultCell 
+
+import { AttributeFieldType } from '../../enums/attribute';
+
+import {
+  RichTextCell,
+  UrlCell,
+  PriceCell,
+  NumberCell,
+  DateCell,
+  MultiSelectCell,
+  DefaultCell,
 } from './cells';
 
 interface Props {
@@ -19,13 +21,13 @@ interface Props {
 export const AttributeTableCell: React.FC<Props> = ({ value, fieldType, cellKey }) => {
   switch (fieldType) {
     case AttributeFieldType.RICH_TEXT:
-      if (typeof value === "string") {
+      if (typeof value === 'string') {
         return <RichTextCell value={value} cellKey={cellKey} />;
       }
       return <DefaultCell value={value} cellKey={cellKey} fieldType={fieldType} />;
 
     case AttributeFieldType.URL:
-      if (typeof value === "string" && value) {
+      if (typeof value === 'string' && value) {
         return <UrlCell value={value} cellKey={cellKey} />;
       }
       return <DefaultCell value={value} cellKey={cellKey} fieldType={fieldType} />;

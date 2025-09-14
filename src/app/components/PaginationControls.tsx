@@ -1,11 +1,19 @@
 'use client';
 
-import { useState, useEffect } from "react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from "lucide-react";
-import { PAGINATION } from "../constants/app";
+import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react';
+import { useState, useEffect } from 'react';
+
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+
+import { PAGINATION } from '../constants/app';
 
 interface Props {
   offset: number;
@@ -19,16 +27,16 @@ interface Props {
   onGoToPage: (page: number) => void;
 }
 
-export default function PaginationControls({ 
-  offset, 
-  total, 
-  limit, 
-  currentPage, 
-  totalPages, 
-  onPrev, 
-  onNext, 
-  onSetLimit, 
-  onGoToPage 
+export default function PaginationControls({
+  offset,
+  total,
+  limit,
+  currentPage,
+  totalPages,
+  onPrev,
+  onNext,
+  onSetLimit,
+  onGoToPage,
 }: Props) {
   const [pageInput, setPageInput] = useState(currentPage.toString());
   const startItem = offset + 1;
@@ -70,15 +78,19 @@ export default function PaginationControls({
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
           <div className="text-sm text-muted-foreground">
-            <span className="font-medium text-foreground">{total.toLocaleString()}</span> total products
+            <span className="font-medium text-foreground">{total.toLocaleString()}</span> total
+            products
           </div>
           {total > 0 && (
             <div className="text-sm text-muted-foreground">
-              Showing <span className="font-medium text-foreground">{startItem.toLocaleString()}-{endItem.toLocaleString()}</span>
+              Showing{' '}
+              <span className="font-medium text-foreground">
+                {startItem.toLocaleString()}-{endItem.toLocaleString()}
+              </span>
             </div>
           )}
         </div>
-        
+
         <div className="flex items-center gap-2">
           <span className="text-sm text-muted-foreground">Per page:</span>
           <Select value={limit.toString()} onValueChange={handleLimitChange}>
@@ -86,7 +98,7 @@ export default function PaginationControls({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {PAGINATION.PAGE_SIZE_OPTIONS.map((size) => (
+              {PAGINATION.PAGE_SIZE_OPTIONS.map(size => (
                 <SelectItem key={size} value={size.toString()}>
                   {size}
                 </SelectItem>
@@ -95,7 +107,7 @@ export default function PaginationControls({
           </Select>
         </div>
       </div>
-      
+
       {/* Bottom Row: Navigation controls */}
       <div className="flex items-center justify-center gap-4">
         {/* First/Last page buttons */}
@@ -120,7 +132,7 @@ export default function PaginationControls({
             Previous
           </Button>
         </div>
-        
+
         {/* Page input and info */}
         <div className="flex items-center gap-3">
           <span className="text-sm text-muted-foreground">Page</span>
@@ -128,7 +140,7 @@ export default function PaginationControls({
             <Input
               type="text"
               value={pageInput}
-              onChange={(e) => handlePageInputChange(e.target.value)}
+              onChange={e => handlePageInputChange(e.target.value)}
               onBlur={handlePageInputSubmit}
               className="w-16 h-8 text-center"
               min="1"
@@ -137,7 +149,7 @@ export default function PaginationControls({
             <span className="text-sm text-muted-foreground">of {totalPages.toLocaleString()}</span>
           </form>
         </div>
-        
+
         {/* Next/Last page buttons */}
         <div className="flex items-center gap-1">
           <Button

@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
-import type { Product } from "../types/product";
+
+import type { Product } from '../types/product';
 
 // Optimized product data structure for better performance
 export interface OptimizedProduct {
@@ -18,7 +19,7 @@ export interface OptimizedProduct {
  */
 export const useOptimizedProducts = (products: Product[]): OptimizedProduct[] => {
   return useMemo(() => {
-    return products.map((product) => {
+    return products.map(product => {
       // Pre-compute attribute lookup map for O(1) access
       const attributeMap: Record<string, unknown> = {};
       for (const attr of product.attributes) {

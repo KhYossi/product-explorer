@@ -1,7 +1,9 @@
 import React from 'react';
-import { TableCell } from "@/components/ui/table";
-import { formatCell } from "../../../utils/format";
-import { AttributeFieldType } from "../../../enums/attribute";
+
+import { TableCell } from '@/components/ui/table';
+
+import { AttributeFieldType } from '../../../enums/attribute';
+import { formatCell } from '../../../utils/format';
 
 interface Props {
   value: unknown;
@@ -12,7 +14,7 @@ interface Props {
 export const DefaultCell: React.FC<Props> = ({ value, cellKey, fieldType }) => {
   const cellContent = formatCell(value, fieldType);
   const fullContent = String(value || '');
-  
+
   if (fieldType === AttributeFieldType.LONG_TEXT) {
     return (
       <TableCell key={cellKey} className="w-40">

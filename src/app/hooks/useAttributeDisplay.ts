@@ -1,13 +1,14 @@
 /**
  * Attribute Display Utilities
- * 
+ *
  * Provides hooks and utilities for converting attribute keys to display names
  * and field types, leveraging the existing attribute store for consistency.
  */
 
 import { useMemo } from 'react';
-import { useAttributeMap } from '../providers/AttributeStateProvider';
+
 import { AttributeFieldType } from '../enums/attribute';
+import { useAttributeMap } from '../providers/AttributeStateProvider';
 
 /**
  * Hook that provides column display utilities
@@ -22,10 +23,10 @@ export const useColumnDisplay = (columns: string[]) => {
 
     for (const key of columns) {
       const attribute = attributeMap[key];
-      
+
       // Generate display name: use attribute name or fallback to raw key
       keyToName[key] = attribute?.name || key;
-      
+
       // Get field type: use attribute type or default to TEXT
       keyToType[key] = attribute?.type || AttributeFieldType.TEXT;
     }
@@ -61,9 +62,12 @@ export const getAttributeFieldType = (
  */
 export const useAttributeDisplayInfo = (key: string) => {
   const attributeMap = useAttributeMap();
-  
-  return useMemo(() => ({
-    name: getAttributeDisplayName(key, attributeMap),
-    type: getAttributeFieldType(key, attributeMap)
-  }), [key, attributeMap]);
+
+  return useMemo(
+    () => ({
+      name: getAttributeDisplayName(key, attributeMap),
+      type: getAttributeFieldType(key, attributeMap),
+    }),
+    [key, attributeMap]
+  );
 };

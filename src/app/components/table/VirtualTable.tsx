@@ -1,11 +1,14 @@
-import React, {memo, useCallback, useState} from 'react';
-import {Table, TableBody} from "@/components/ui/table";
-import {ProductTableHeader} from './ProductTableHeader';
-import {ProductRow} from './ProductRow';
-import {useVirtualScrolling} from '@/app/hooks';
-import type {InternalQuerySort} from "../../types/query-engine/common";
-import type {AttributeFieldType} from "../../enums/attribute";
-import type {OptimizedProduct} from "../../hooks/useOptimizedProducts";
+import React, { memo } from 'react';
+
+import { useVirtualScrolling } from '@/app/hooks';
+import { Table, TableBody } from '@/components/ui/table';
+
+import type { AttributeFieldType } from '../../enums/attribute';
+import type { OptimizedProduct } from '../../hooks/useOptimizedProducts';
+import type { InternalQuerySort } from '../../types/query-engine/common';
+
+import { ProductRow } from './ProductRow';
+import { ProductTableHeader } from './ProductTableHeader';
 
 // Virtual scrolling configuration
 const MIN_ROW_HEIGHT = 35;
@@ -24,53 +27,69 @@ interface Props {
   onRemoveColumn: (key: string) => void;
 }
 
-export const VirtualTable = memo<Props>(({
-  products,
-  columns,
-  keyToName,
-  keyToType,
-  offset,
-  sort,
-  onChangeSort,
-  onRemoveColumn
-}) => {
-  const {
-    startIndex,
-    endIndex,
-    offsetY,
-    totalHeight,
-    isVirtual,
-    handleScroll
-  } = useVirtualScrolling({
-    itemCount: products.length,
-    itemHeight: MIN_ROW_HEIGHT,
-    containerHeight: CONTAINER_HEIGHT,
-    bufferSize: BUFFER_SIZE
-  });
+export const VirtualTable = memo<Props>(
+  ({ products, columns, keyToName, keyToType, offset, sort, onChangeSort, onRemoveColumn }) => {
+    const { startIndex, endIndex, offsetY, totalHeight, isVirtual, handleScroll } =
+      useVirtualScrolling({
+        itemCount: products.length,
+        itemHeight: MIN_ROW_HEIGHT,
+        containerHeight: CONTAINER_HEIGHT,
+        bufferSize: BUFFER_SIZE,
+      });
 
+    // Get visible products
+    const visibleProducts = isVirtual ? products.slice(startIndex, endIndex) : products;
 
-  // Get visible products
-  const visibleProducts = isVirtual ? products.slice(startIndex, endIndex) : products;
+    if (products.length === 0) {
+      return (
+        <div className="border rounded-lg p-12 text-center text-muted-foreground">
+          <div className="text-lg mb-2">No products found</div>
+          <div className="text-sm">Try adjusting your filters or search criteria</div>
+        </div>
+      );
+    }
 
-  if (products.length === 0) {
     return (
-      <div className="border rounded-lg p-12 text-center text-muted-foreground">
-        <div className="text-lg mb-2">No products found</div>
-        <div className="text-sm">Try adjusting your filters or search criteria</div>
-      </div>
-    );
-  }
-
-  return (
-    <div
-      className="table-container border rounded-lg overflow-auto w-full"
-      style={{ maxHeight: `${CONTAINER_MAX_HEIGHT}vh` }}
-      onScroll={handleScroll}
-    >
-      <div style={{ minWidth: `${Math.max(800, columns.length * 160 + 200)}px` }}>
-        {isVirtual ? (
-          // Virtual scrolled table for large datasets
-          <>
+      <div
+        className="table-container border rounded-lg overflow-auto w-full"
+        style={{ maxHeight: `${CONTAINER_MAX_HEIGHT}vh` }}
+        onScroll={handleScroll}
+      >
+        <div style={{ minWidth: `${Math.max(800, columns.length * 160 + 200)}px` }}>
+          {isVirtual ? (
+            // Virtual scrolled table for large datasets
+            <>
+              <Table style={{ width: '100%', tableLayout: 'fixed' }}>
+                <ProductTableHeader
+                  columns={columns}
+                  keyToName={keyToName}
+                  sort={sort}
+                  onChangeSort={onChangeSort}
+                  onRemoveColumn={onRemoveColumn}
+                  className="sticky top-0 z-10 bg-background"
+                />
+              </Table>
+              <div style={{ height: totalHeight, position: 'relative' }}>
+                <div style={{ transform: `translateY(${offsetY}px)` }}>
+                  <Table style={{ width: '100%', tableLayout: 'fixed' }}>
+                    <TableBody>
+                      {visibleProducts.map((product, idx) => (
+                        <ProductRow
+                          key={product.id}
+                          product={product}
+                          index={startIndex + idx}
+                          offset={offset}
+                          columns={columns}
+                          keyToType={keyToType}
+                        />
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+              </div>
+            </>
+          ) : (
+            // Regular table for small datasets
             <Table style={{ width: '100%', tableLayout: 'fixed' }}>
               <ProductTableHeader
                 columns={columns}
@@ -80,54 +99,24 @@ export const VirtualTable = memo<Props>(({
                 onRemoveColumn={onRemoveColumn}
                 className="sticky top-0 z-10 bg-background"
               />
+              <TableBody>
+                {visibleProducts.map((product, idx) => (
+                  <ProductRow
+                    key={product.id}
+                    product={product}
+                    index={idx}
+                    offset={offset}
+                    columns={columns}
+                    keyToType={keyToType}
+                  />
+                ))}
+              </TableBody>
             </Table>
-            <div style={{ height: totalHeight, position: 'relative' }}>
-              <div style={{ transform: `translateY(${offsetY}px)` }}>
-                <Table style={{ width: '100%', tableLayout: 'fixed' }}>
-                  <TableBody>
-                    {visibleProducts.map((product, idx) => (
-                      <ProductRow
-                        key={product.id}
-                        product={product}
-                        index={startIndex + idx}
-                        offset={offset}
-                        columns={columns}
-                        keyToType={keyToType}
-                      />
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
-            </div>
-          </>
-        ) : (
-          // Regular table for small datasets
-          <Table style={{ width: '100%', tableLayout: 'fixed' }}>
-            <ProductTableHeader
-              columns={columns}
-              keyToName={keyToName}
-              sort={sort}
-              onChangeSort={onChangeSort}
-              onRemoveColumn={onRemoveColumn}
-              className="sticky top-0 z-10 bg-background"
-            />
-            <TableBody>
-              {visibleProducts.map((product, idx) => (
-                <ProductRow
-                  key={product.id}
-                  product={product}
-                  index={idx}
-                  offset={offset}
-                  columns={columns}
-                  keyToType={keyToType}
-                />
-              ))}
-            </TableBody>
-          </Table>
-        )}
+          )}
+        </div>
       </div>
-    </div>
-  );
-});
+    );
+  }
+);
 
 VirtualTable.displayName = 'VirtualTable';

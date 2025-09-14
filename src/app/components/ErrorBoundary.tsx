@@ -1,9 +1,10 @@
 'use client';
 
+import { AlertTriangle, RefreshCw, Bug, Home, Copy, Check } from 'lucide-react';
 import React, { Component, ReactNode, ErrorInfo } from 'react';
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { AlertTriangle, RefreshCw, Bug, Home, Copy, Check } from "lucide-react";
+
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
 interface Props {
   children: ReactNode;
@@ -49,7 +50,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
   componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     const eventId = this.logErrorToService(error, errorInfo);
-    
+
     this.setState({
       errorInfo,
       eventId,
@@ -64,7 +65,7 @@ export class ErrorBoundary extends Component<Props, State> {
   componentDidUpdate(prevProps: Props) {
     const { resetKeys, resetOnPropsChange } = this.props;
     const { hasError } = this.state;
-    
+
     if (hasError && prevProps.resetKeys !== resetKeys) {
       if (resetKeys?.some((resetKey, idx) => resetKey !== prevProps.resetKeys?.[idx])) {
         this.resetErrorBoundary();
@@ -80,7 +81,7 @@ export class ErrorBoundary extends Component<Props, State> {
     if (this.resetTimeoutId) {
       window.clearTimeout(this.resetTimeoutId);
     }
-    
+
     this.setState({
       hasError: false,
       error: null,
@@ -112,7 +113,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
   private logErrorToService = (error: Error, errorInfo: ErrorInfo): string => {
     const eventId = `error_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
-    
+
     // Enhanced error logging
     const errorPayload = {
       eventId,
@@ -125,10 +126,13 @@ export class ErrorBoundary extends Component<Props, State> {
       retryCount: this.state.retryCount,
       url: typeof window !== 'undefined' ? window.location.href : 'unknown',
       userAgent: typeof navigator !== 'undefined' ? navigator.userAgent : 'unknown',
-      viewport: typeof window !== 'undefined' ? {
-        width: window.innerWidth,
-        height: window.innerHeight
-      } : null,
+      viewport:
+        typeof window !== 'undefined'
+          ? {
+              width: window.innerWidth,
+              height: window.innerHeight,
+            }
+          : null,
       severity: this.getErrorSeverity(error),
     };
 
@@ -205,22 +209,28 @@ export class ErrorBoundary extends Component<Props, State> {
                 <div className="flex-1 min-w-0">
                   <h3 className="font-medium text-destructive">Something went wrong</h3>
                   <p className="text-sm text-muted-foreground mt-1">
-                    {level === 'section' ? 'This section encountered an error.' : 'This component failed to render.'}
+                    {level === 'section'
+                      ? 'This section encountered an error.'
+                      : 'This component failed to render.'}
                   </p>
                   <div className="flex gap-2 mt-3">
-                    <Button 
-                      size="sm" 
-                      variant="outline" 
+                    <Button
+                      size="sm"
+                      variant="outline"
                       onClick={this.resetErrorBoundary}
                       disabled={isRetrying}
                     >
-                      {isRetrying ? <RefreshCw className="w-3 h-3 animate-spin" /> : <RefreshCw className="w-3 h-3" />}
+                      {isRetrying ? (
+                        <RefreshCw className="w-3 h-3 animate-spin" />
+                      ) : (
+                        <RefreshCw className="w-3 h-3" />
+                      )}
                       {isRetrying ? 'Retrying...' : 'Retry'}
                     </Button>
                     {eventId && (
-                      <Button 
-                        size="sm" 
-                        variant="ghost" 
+                      <Button
+                        size="sm"
+                        variant="ghost"
                         onClick={this.copyErrorId}
                         className="text-xs"
                       >
@@ -246,29 +256,31 @@ export class ErrorBoundary extends Component<Props, State> {
               </div>
               <CardTitle className="text-2xl">Something went wrong</CardTitle>
               <CardDescription>
-                We encountered an unexpected error. Don&apos;t worry - this has been logged and our team will investigate.
+                We encountered an unexpected error. Don&apos;t worry - this has been logged and our
+                team will investigate.
               </CardDescription>
             </CardHeader>
-            
+
             <CardContent className="space-y-6">
               <div className="text-center space-y-4">
                 <div className="flex justify-center gap-3">
                   <Button onClick={this.resetErrorBoundary} disabled={isRetrying}>
-                    {isRetrying ? <RefreshCw className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4" />}
+                    {isRetrying ? (
+                      <RefreshCw className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <RefreshCw className="w-4 h-4" />
+                    )}
                     {isRetrying ? 'Retrying...' : 'Try Again'}
                   </Button>
-                  <Button 
-                    variant="outline" 
+                  <Button
+                    variant="outline"
                     onClick={() => this.retryAfterDelay(2000)}
                     disabled={isRetrying}
                   >
                     <RefreshCw className="w-4 h-4" />
                     Retry in 2s
                   </Button>
-                  <Button 
-                    variant="outline"
-                    onClick={() => window.location.href = '/'}
-                  >
+                  <Button variant="outline" onClick={() => (window.location.href = '/')}>
                     <Home className="w-4 h-4" />
                     Go Home
                   </Button>
@@ -277,13 +289,17 @@ export class ErrorBoundary extends Component<Props, State> {
                 {eventId && (
                   <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
                     <span>Error ID:</span>
-                    <Button 
-                      variant="ghost" 
-                      size="sm" 
+                    <Button
+                      variant="ghost"
+                      size="sm"
                       onClick={this.copyErrorId}
                       className="h-auto p-1 font-mono text-xs"
                     >
-                      {copied ? <Check className="w-3 h-3 mr-1" /> : <Copy className="w-3 h-3 mr-1" />}
+                      {copied ? (
+                        <Check className="w-3 h-3 mr-1" />
+                      ) : (
+                        <Copy className="w-3 h-3 mr-1" />
+                      )}
                       {eventId}
                     </Button>
                   </div>
@@ -303,7 +319,7 @@ export class ErrorBoundary extends Component<Props, State> {
                         {error.message}
                       </pre>
                     </div>
-                    
+
                     {error.stack && (
                       <div>
                         <h4 className="text-sm font-medium text-destructive mb-2">Stack Trace:</h4>
@@ -312,10 +328,12 @@ export class ErrorBoundary extends Component<Props, State> {
                         </pre>
                       </div>
                     )}
-                    
+
                     {errorInfo?.componentStack && (
                       <div>
-                        <h4 className="text-sm font-medium text-destructive mb-2">Component Stack:</h4>
+                        <h4 className="text-sm font-medium text-destructive mb-2">
+                          Component Stack:
+                        </h4>
                         <pre className="text-xs bg-muted p-3 rounded overflow-auto max-h-48">
                           {errorInfo.componentStack}
                         </pre>
@@ -323,11 +341,20 @@ export class ErrorBoundary extends Component<Props, State> {
                     )}
 
                     <div className="text-xs text-muted-foreground">
-                      Severity: <span className={`font-medium ${
-                        severity === 'critical' ? 'text-red-500' :
-                        severity === 'high' ? 'text-orange-500' :
-                        severity === 'medium' ? 'text-yellow-500' : 'text-green-500'
-                      }`}>{severity.toUpperCase()}</span>
+                      Severity:{' '}
+                      <span
+                        className={`font-medium ${
+                          severity === 'critical'
+                            ? 'text-red-500'
+                            : severity === 'high'
+                              ? 'text-orange-500'
+                              : severity === 'medium'
+                                ? 'text-yellow-500'
+                                : 'text-green-500'
+                        }`}
+                      >
+                        {severity.toUpperCase()}
+                      </span>
                     </div>
                   </div>
                 </details>

@@ -1,13 +1,14 @@
-import { NextRequest, NextResponse } from "next/server";
-import { SupplierAttributeQueryEngine } from "@/app/utils/query-engine/attributes";
-import { DataLoader } from "@/app/utils/dataLoader";
-import { SupplierAttributeQuery } from "@/app/types/query-engine/attribute";
+import { NextRequest, NextResponse } from 'next/server';
+
+import { SupplierAttributeQuery } from '@/app/types/query-engine/attribute';
+import { DataLoader } from '@/app/utils/dataLoader';
+import { SupplierAttributeQueryEngine } from '@/app/utils/query-engine/attributes';
 
 export async function POST(request: NextRequest) {
   try {
     let body: SupplierAttributeQuery | null = null;
 
-    if (request.headers.get("content-length") === "0") {
+    if (request.headers.get('content-length') === '0') {
       body = null;
     } else {
       body = await request.json();
@@ -25,10 +26,7 @@ export async function POST(request: NextRequest) {
 
     return Response.json(result);
   } catch (error) {
-    console.error("Error processing attributes query:", error);
-    return NextResponse.json(
-      { error: "Failed to process attributes query" },
-      { status: 500 }
-    );
+    console.error('Error processing attributes query:', error);
+    return NextResponse.json({ error: 'Failed to process attributes query' }, { status: 500 });
   }
 }

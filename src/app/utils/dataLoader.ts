@@ -1,7 +1,8 @@
-import { Product } from "../types/product";
-import { SupplierAttribute } from "../types/attribute";
 import fs from 'fs';
 import path from 'path';
+
+import { SupplierAttribute } from '../types/attribute';
+import { Product } from '../types/product';
 
 export class DataLoader {
   private static productsCache: Product[] | null = null;

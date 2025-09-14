@@ -1,8 +1,10 @@
+import { Calendar } from 'lucide-react';
 import React from 'react';
-import { TableCell } from "@/components/ui/table";
-import { Calendar } from "lucide-react";
-import { formatCell } from "../../../utils/format";
-import { AttributeFieldType } from "../../../enums/attribute";
+
+import { TableCell } from '@/components/ui/table';
+
+import { AttributeFieldType } from '../../../enums/attribute';
+import { formatCell } from '../../../utils/format';
 
 interface Props {
   value: unknown;
@@ -14,9 +16,8 @@ export const DateCell: React.FC<Props> = ({ value, cellKey, fieldType }) => {
   const cellContent = formatCell(value, fieldType);
 
   // Create a more informative tooltip for numeric timestamps
-  const tooltipText = typeof value === 'number'
-    ? `${cellContent} (timestamp: ${value})`
-    : String(value);
+  const tooltipText =
+    typeof value === 'number' ? `${cellContent} (timestamp: ${value})` : String(value);
 
   return (
     <TableCell key={cellKey} className="w-40">

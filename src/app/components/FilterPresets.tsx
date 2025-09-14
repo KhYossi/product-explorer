@@ -1,8 +1,10 @@
-import React from "react";
-import { FILTER_PRESETS, type FilterPreset } from "../constants/filterPresets";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Zap } from "lucide-react";
+import { Zap } from 'lucide-react';
+import React from 'react';
+
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+
+import { FILTER_PRESETS, type FilterPreset } from '../constants/filterPresets';
 
 interface FilterPresetsProps {
   onApplyPreset: (preset: FilterPreset) => void;
@@ -16,7 +18,7 @@ const FilterPresets = React.memo<FilterPresetsProps>(({ onApplyPreset }) => {
         <span className="text-sm font-medium">Quick Presets</span>
       </div>
       <div className="grid grid-cols-1 gap-2">
-        {FILTER_PRESETS.map((preset) => (
+        {FILTER_PRESETS.map(preset => (
           <Button
             key={preset.id}
             onClick={() => onApplyPreset(preset)}
@@ -38,6 +40,6 @@ const FilterPresets = React.memo<FilterPresetsProps>(({ onApplyPreset }) => {
   );
 });
 
-FilterPresets.displayName = "FilterPresets";
+FilterPresets.displayName = 'FilterPresets';
 
 export default FilterPresets;

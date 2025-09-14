@@ -617,13 +617,7 @@
       ],
       "skuId": "TR08192594",
       "updatedAt": 1753767173167,
-      "tags": [
-        "ER01122181",
-        "ENRICHED",
-        "ER01122181-SUCCESS",
-        "ER01122182",
-        "ER01122182-SUCCESS"
-      ],
+      "tags": ["ER01122181", "ENRICHED", "ER01122181-SUCCESS", "ER01122182", "ER01122182-SUCCESS"],
       "dataEnrichment": {
         "status": "FINISHED",
         "taskId": "ER01122182",
@@ -2591,14 +2585,7 @@
         }
       ],
       "updatedAt": 1753756062373,
-      "tags": [
-        "IP01115823",
-        "ER01122123",
-        "ER01122124",
-        "ER01122134",
-        "ER01122136",
-        "ER01122176"
-      ],
+      "tags": ["IP01115823", "ER01122123", "ER01122124", "ER01122134", "ER01122136", "ER01122176"],
       "dataEnrichment": {
         "status": "FAILED",
         "taskId": "ER01122176"
@@ -3917,13 +3904,7 @@
       ],
       "skuId": "TR08192564",
       "updatedAt": 1753324506436,
-      "tags": [
-        "ER01122100",
-        "ENRICHED",
-        "ER01122100-SUCCESS",
-        "ER01122106",
-        "ER01122106-SUCCESS"
-      ],
+      "tags": ["ER01122100", "ENRICHED", "ER01122100-SUCCESS", "ER01122106", "ER01122106-SUCCESS"],
       "dataEnrichment": {
         "status": "FINISHED",
         "taskId": "ER01122106",
@@ -3986,13 +3967,7 @@
         },
         {
           "key": "media",
-          "value": [
-            "IM04046480",
-            "IM04046483",
-            "IM04046482",
-            "IM04046484",
-            "IM04046481"
-          ]
+          "value": ["IM04046480", "IM04046483", "IM04046482", "IM04046484", "IM04046481"]
         },
         {
           "key": "_basicInfoRtfTest",
@@ -5591,13 +5566,7 @@
       ],
       "skuId": "TR08192552",
       "updatedAt": 1753251781045,
-      "tags": [
-        "ER01122093",
-        "ENRICHED",
-        "ER01122093-SUCCESS",
-        "ER01122098",
-        "ER01122098-SUCCESS"
-      ],
+      "tags": ["ER01122093", "ENRICHED", "ER01122093-SUCCESS", "ER01122098", "ER01122098-SUCCESS"],
       "dataEnrichment": {
         "status": "FINISHED",
         "taskId": "ER01122098",
@@ -8573,13 +8542,7 @@
       ],
       "skuId": "TR08192532",
       "updatedAt": 1753406818826,
-      "tags": [
-        "ER01122071",
-        "ENRICHED",
-        "ER01122071-SUCCESS",
-        "ER01122074",
-        "ER01122074-SUCCESS"
-      ],
+      "tags": ["ER01122071", "ENRICHED", "ER01122071-SUCCESS", "ER01122074", "ER01122074-SUCCESS"],
       "dataEnrichment": {
         "status": "FINISHED",
         "taskId": "ER01122074",
@@ -9269,13 +9232,7 @@
       ],
       "skuId": "TR08192519",
       "updatedAt": 1753154053900,
-      "tags": [
-        "ER01122063",
-        "ENRICHED",
-        "ER01122063-SUCCESS",
-        "ER01122066",
-        "ER01122066-SUCCESS"
-      ],
+      "tags": ["ER01122063", "ENRICHED", "ER01122063-SUCCESS", "ER01122066", "ER01122066-SUCCESS"],
       "dataEnrichment": {
         "status": "FINISHED",
         "taskId": "ER01122066",
@@ -11761,13 +11718,7 @@
         },
         {
           "key": "media",
-          "value": [
-            "IM03766530",
-            "IM03766531",
-            "IM03766532",
-            "IM03766533",
-            "IM03766534"
-          ]
+          "value": ["IM03766530", "IM03766531", "IM03766532", "IM03766533", "IM03766534"]
         },
         {
           "key": "_basicInfoRtfTest",
@@ -15181,13 +15132,7 @@
         },
         {
           "key": "media",
-          "value": [
-            "IM04046191",
-            "IM04046190",
-            "IM04046192",
-            "IM04046188",
-            "IM04046189"
-          ]
+          "value": ["IM04046191", "IM04046190", "IM04046192", "IM04046188", "IM04046189"]
         },
         {
           "key": "_basicInfoBatch",
@@ -20285,13 +20230,7 @@
       ],
       "skuId": "TR08192328",
       "updatedAt": 1751620934081,
-      "tags": [
-        "ER01122004",
-        "ENRICHED",
-        "ER01122004-SUCCESS",
-        "ER01122005",
-        "ER01122005-SUCCESS"
-      ],
+      "tags": ["ER01122004", "ENRICHED", "ER01122004-SUCCESS", "ER01122005", "ER01122005-SUCCESS"],
       "dataEnrichment": {
         "status": "FINISHED",
         "taskId": "ER01122005",
@@ -21478,13 +21417,7 @@
       ],
       "skuId": "TR08190491",
       "updatedAt": 1751441113441,
-      "tags": [
-        "ER01121975",
-        "ER01121975-SUCCESS",
-        "ER01121976",
-        "ENRICHED",
-        "ER01121976-SUCCESS"
-      ],
+      "tags": ["ER01121975", "ER01121975-SUCCESS", "ER01121976", "ENRICHED", "ER01121976-SUCCESS"],
       "imageEnrichment": {
         "status": "FINISHED",
         "taskId": "ER01121975",
@@ -22080,13 +22013,7 @@
       "skuId": "TR08186579",
       "updatedAt": 1751453086497,
       "variantAttributeKeys": ["_basicInfoFlavour"],
-      "tags": [
-        "ER01121956",
-        "ER01121956-SUCCESS",
-        "ER01121979",
-        "ENRICHED",
-        "ER01121979-SUCCESS"
-      ],
+      "tags": ["ER01121956", "ER01121956-SUCCESS", "ER01121979", "ENRICHED", "ER01121979-SUCCESS"],
       "imageEnrichment": {
         "status": "FINISHED",
         "taskId": "ER01121956",
@@ -23006,13 +22933,7 @@
       "skuId": "TR08186547",
       "updatedAt": 1751279406289,
       "variantAttributeKeys": ["_basicInfoFlavour"],
-      "tags": [
-        "ER01121925",
-        "ENRICHED",
-        "ER01121925-SUCCESS",
-        "ER01121950",
-        "ER01121950-SUCCESS"
-      ],
+      "tags": ["ER01121925", "ENRICHED", "ER01121925-SUCCESS", "ER01121950", "ER01121950-SUCCESS"],
       "dataEnrichment": {
         "status": "FINISHED",
         "taskId": "ER01121925",
@@ -23580,13 +23501,7 @@
       "skuId": "TR08186545",
       "updatedAt": 1751340930113,
       "variantAttributeKeys": ["_basicInfoFlavour"],
-      "tags": [
-        "ER01121924",
-        "ENRICHED",
-        "ER01121924-SUCCESS",
-        "ER01121951",
-        "ER01121951-SUCCESS"
-      ],
+      "tags": ["ER01121924", "ENRICHED", "ER01121924-SUCCESS", "ER01121951", "ER01121951-SUCCESS"],
       "dataEnrichment": {
         "status": "FINISHED",
         "taskId": "ER01121924",
@@ -24158,13 +24073,7 @@
       "skuId": "TR08186543",
       "updatedAt": 1751245889583,
       "variantAttributeKeys": ["_basicInfoFlavour"],
-      "tags": [
-        "ER01121919",
-        "ENRICHED",
-        "ER01121919-SUCCESS",
-        "ER01121923",
-        "ER01121923-SUCCESS"
-      ],
+      "tags": ["ER01121919", "ENRICHED", "ER01121919-SUCCESS", "ER01121923", "ER01121923-SUCCESS"],
       "dataEnrichment": {
         "status": "FINISHED",
         "taskId": "ER01121923",
@@ -24740,13 +24649,7 @@
         },
         {
           "key": "media",
-          "value": [
-            "IM03840978",
-            "IM03840979",
-            "IM03840980",
-            "IM03840981",
-            "IM03840982"
-          ]
+          "value": ["IM03840978", "IM03840979", "IM03840980", "IM03840981", "IM03840982"]
         },
         {
           "key": "_basicInfoRtfTest",
@@ -25714,13 +25617,7 @@
       "skuId": "TR08186533",
       "updatedAt": 1750996993746,
       "variantAttributeKeys": ["_basicInfoFlavour"],
-      "tags": [
-        "ER01121910",
-        "ER01121910-SUCCESS",
-        "ER01121911",
-        "ENRICHED",
-        "ER01121911-SUCCESS"
-      ],
+      "tags": ["ER01121910", "ER01121910-SUCCESS", "ER01121911", "ENRICHED", "ER01121911-SUCCESS"],
       "imageEnrichment": {
         "status": "FINISHED",
         "taskId": "ER01121910",
@@ -27199,13 +27096,7 @@
         },
         {
           "key": "media",
-          "value": [
-            "IM03766530",
-            "IM03766531",
-            "IM03766532",
-            "IM03766533",
-            "IM03766534"
-          ]
+          "value": ["IM03766530", "IM03766531", "IM03766532", "IM03766533", "IM03766534"]
         },
         {
           "key": "_basicInfoRtfTest",
@@ -27703,13 +27594,7 @@
         },
         {
           "key": "media",
-          "value": [
-            "IM04020014",
-            "IM04020015",
-            "IM04020012",
-            "IM04020013",
-            "IM04020016"
-          ]
+          "value": ["IM04020014", "IM04020015", "IM04020012", "IM04020013", "IM04020016"]
         },
         {
           "key": "smartProductTitle",
@@ -28162,13 +28047,7 @@
       ],
       "skuId": "TR08186519",
       "updatedAt": 1750912988021,
-      "tags": [
-        "ER01121879",
-        "ER01121879-SUCCESS",
-        "ER01121880",
-        "ENRICHED",
-        "ER01121880-SUCCESS"
-      ],
+      "tags": ["ER01121879", "ER01121879-SUCCESS", "ER01121880", "ENRICHED", "ER01121880-SUCCESS"],
       "imageEnrichment": {
         "status": "FINISHED",
         "taskId": "ER01121879",
@@ -28194,13 +28073,7 @@
         },
         {
           "key": "media",
-          "value": [
-            "IM04020009",
-            "IM04020007",
-            "IM04020010",
-            "IM04020011",
-            "IM04020008"
-          ]
+          "value": ["IM04020009", "IM04020007", "IM04020010", "IM04020011", "IM04020008"]
         },
         {
           "key": "_basicInfoRtfTest",
@@ -28702,13 +28575,7 @@
         },
         {
           "key": "media",
-          "value": [
-            "IM04020004",
-            "IM04020003",
-            "IM04020005",
-            "IM04020002",
-            "IM04020006"
-          ]
+          "value": ["IM04020004", "IM04020003", "IM04020005", "IM04020002", "IM04020006"]
         },
         {
           "key": "_basicInfoRtfTest",
@@ -31560,13 +31427,7 @@
       ],
       "skuId": "TR08186489",
       "updatedAt": 1751282328543,
-      "tags": [
-        "ER01121844",
-        "ENRICHED",
-        "ER01121844-SUCCESS",
-        "ER01121874",
-        "ER01121874-SUCCESS"
-      ],
+      "tags": ["ER01121844", "ENRICHED", "ER01121844-SUCCESS", "ER01121874", "ER01121874-SUCCESS"],
       "dataEnrichment": {
         "status": "FINISHED",
         "taskId": "ER01121874",
@@ -38329,13 +38190,7 @@
       "skuId": "TR08155075",
       "updatedAt": 1749784443370,
       "variantAttributeKeys": ["foodBeverageFlavor"],
-      "tags": [
-        "ER01121502",
-        "ENRICHED",
-        "ER01121502-SUCCESS",
-        "ER01121525",
-        "ER01121525-SUCCESS"
-      ],
+      "tags": ["ER01121502", "ENRICHED", "ER01121502-SUCCESS", "ER01121525", "ER01121525-SUCCESS"],
       "dataEnrichment": {
         "status": "FINISHED",
         "taskId": "ER01121502",
@@ -39005,13 +38860,7 @@
       ],
       "skuId": "TR08155072",
       "updatedAt": 1749784443370,
-      "tags": [
-        "ER01121498",
-        "ER01121498-SUCCESS",
-        "ER01121499",
-        "ENRICHED",
-        "ER01121499-SUCCESS"
-      ],
+      "tags": ["ER01121498", "ER01121498-SUCCESS", "ER01121499", "ENRICHED", "ER01121499-SUCCESS"],
       "imageEnrichment": {
         "status": "FINISHED",
         "taskId": "ER01121498",
@@ -41442,13 +41291,7 @@
       ],
       "skuId": "TR08148462",
       "updatedAt": 1747814973457,
-      "tags": [
-        "ER01121425",
-        "ENRICHED",
-        "ER01121425-SUCCESS",
-        "ER01121511",
-        "ER01121511-SUCCESS"
-      ],
+      "tags": ["ER01121425", "ENRICHED", "ER01121425-SUCCESS", "ER01121511", "ER01121511-SUCCESS"],
       "dataEnrichment": {
         "status": "FINISHED",
         "taskId": "ER01121425",
@@ -42709,13 +42552,7 @@
       ],
       "skuId": "TR08148210",
       "updatedAt": 1749784443370,
-      "tags": [
-        "ER01121376",
-        "ENRICHED",
-        "ER01121376-SUCCESS",
-        "ER01121379",
-        "ER01121379-SUCCESS"
-      ],
+      "tags": ["ER01121376", "ENRICHED", "ER01121376-SUCCESS", "ER01121379", "ER01121379-SUCCESS"],
       "dataEnrichment": {
         "status": "FINISHED",
         "taskId": "ER01121379",
@@ -43931,13 +43768,7 @@
       "skuId": "TR08147350",
       "updatedAt": 1749784443370,
       "variantAttributeKeys": ["foodBeverageFlavor"],
-      "tags": [
-        "ER01121348",
-        "ENRICHED",
-        "ER01121348-SUCCESS",
-        "ER01121353",
-        "ER01121353-SUCCESS"
-      ],
+      "tags": ["ER01121348", "ENRICHED", "ER01121348-SUCCESS", "ER01121353", "ER01121353-SUCCESS"],
       "dataEnrichment": {
         "status": "FINISHED",
         "taskId": "ER01121353",
@@ -45653,13 +45484,7 @@
       ],
       "skuId": "TR08147300",
       "updatedAt": 1753350873593,
-      "tags": [
-        "ER01121309",
-        "ENRICHED",
-        "ER01121309-SUCCESS",
-        "ER01121310",
-        "ER01121310-SUCCESS"
-      ],
+      "tags": ["ER01121309", "ENRICHED", "ER01121309-SUCCESS", "ER01121310", "ER01121310-SUCCESS"],
       "dataEnrichment": {
         "status": "FINISHED",
         "taskId": "ER01121310",
@@ -47853,13 +47678,7 @@
       ],
       "skuId": "TR08147290",
       "updatedAt": 1749784443370,
-      "tags": [
-        "ER01121294",
-        "ENRICHED",
-        "ER01121294-SUCCESS",
-        "ER01121537",
-        "ER01121537-SUCCESS"
-      ],
+      "tags": ["ER01121294", "ENRICHED", "ER01121294-SUCCESS", "ER01121537", "ER01121537-SUCCESS"],
       "dataEnrichment": {
         "status": "FINISHED",
         "taskId": "ER01121294",
@@ -49065,13 +48884,7 @@
       ],
       "skuId": "TR08147288",
       "updatedAt": 1749784443370,
-      "tags": [
-        "ER01121290",
-        "ENRICHED",
-        "ER01121290-SUCCESS",
-        "ER01121537",
-        "ER01121537-SUCCESS"
-      ],
+      "tags": ["ER01121290", "ENRICHED", "ER01121290-SUCCESS", "ER01121537", "ER01121537-SUCCESS"],
       "dataEnrichment": {
         "status": "FINISHED",
         "taskId": "ER01121290",
@@ -58961,11 +58774,7 @@
         },
         {
           "key": "_basicInfoTagsCustom",
-          "value": [
-            "testing",
-            "testing testing",
-            "testingtestingtestingtestingtesting"
-          ]
+          "value": ["testing", "testing testing", "testingtestingtestingtestingtesting"]
         },
         {
           "key": "_basicInfoTargetUser",
@@ -60406,11 +60215,7 @@
         },
         {
           "key": "_basicInfoTagsCustom",
-          "value": [
-            "testing",
-            "testing testing",
-            "testingtestingtestingtestingtesting"
-          ]
+          "value": ["testing", "testing testing", "testingtestingtestingtestingtesting"]
         },
         {
           "key": "_basicInfoTargetUser",
@@ -61403,11 +61208,7 @@
         },
         {
           "key": "_basicInfoTagsCustom",
-          "value": [
-            "testing",
-            "testing testing",
-            "testingtestingtestingtestingtesting"
-          ]
+          "value": ["testing", "testing testing", "testingtestingtestingtestingtesting"]
         },
         {
           "key": "_basicInfoTargetUser",
@@ -62409,12 +62210,7 @@
       ],
       "skuId": "TR08116608",
       "updatedAt": 1746001195099,
-      "tags": [
-        "ER01121178",
-        "ER01121178-SUCCESS",
-        "ER01121233",
-        "ER01121233-SUCCESS"
-      ],
+      "tags": ["ER01121178", "ER01121178-SUCCESS", "ER01121233", "ER01121233-SUCCESS"],
       "imageEnrichment": {
         "status": "TO_REVIEW",
         "taskId": "ER01121233",
@@ -62442,12 +62238,7 @@
       "skuId": "TR08116606",
       "updatedAt": 1751355707111,
       "variantAttributeKeys": ["foodBeverageFlavor"],
-      "tags": [
-        "ER01121177",
-        "ER01121177-SUCCESS",
-        "ER01121957",
-        "ER01121957-SUCCESS"
-      ],
+      "tags": ["ER01121177", "ER01121177-SUCCESS", "ER01121957", "ER01121957-SUCCESS"],
       "imageEnrichment": {
         "status": "TO_REVIEW",
         "taskId": "ER01121957",
@@ -63511,13 +63302,7 @@
       "skuId": "TR08116597",
       "updatedAt": 1749784443370,
       "variantAttributeKeys": ["_basicInfoProductFlavor"],
-      "tags": [
-        "ER01121171",
-        "ENRICHED",
-        "ER01121171-SUCCESS",
-        "ER01121189",
-        "ER01121189-SUCCESS"
-      ],
+      "tags": ["ER01121171", "ENRICHED", "ER01121171-SUCCESS", "ER01121189", "ER01121189-SUCCESS"],
       "dataEnrichment": {
         "status": "FINISHED",
         "taskId": "ER01121189",
@@ -64914,13 +64699,7 @@
       ],
       "skuId": "TR08116594",
       "updatedAt": 1749784443370,
-      "tags": [
-        "ER01121167",
-        "ENRICHED",
-        "ER01121167-SUCCESS",
-        "ER01121168",
-        "ER01121168-SUCCESS"
-      ],
+      "tags": ["ER01121167", "ENRICHED", "ER01121167-SUCCESS", "ER01121168", "ER01121168-SUCCESS"],
       "dataEnrichment": {
         "status": "FINISHED",
         "taskId": "ER01121168",
@@ -65710,11 +65489,7 @@
         },
         {
           "key": "_basicInfoTagsCustom",
-          "value": [
-            "testing",
-            "testing testing",
-            "testingtestingtestingtestingtesting"
-          ]
+          "value": ["testing", "testing testing", "testingtestingtestingtestingtesting"]
         },
         {
           "key": "_basicInfoTargetUser",
@@ -67945,13 +67720,7 @@
       ],
       "skuId": "TR08116588",
       "updatedAt": 1749784443370,
-      "tags": [
-        "ER01121161",
-        "ENRICHED",
-        "ER01121161-SUCCESS",
-        "ER01121510",
-        "ER01121510-SUCCESS"
-      ],
+      "tags": ["ER01121161", "ENRICHED", "ER01121161-SUCCESS", "ER01121510", "ER01121510-SUCCESS"],
       "dataEnrichment": {
         "status": "FINISHED",
         "taskId": "ER01121161",
@@ -69207,11 +68976,7 @@
         },
         {
           "key": "_basicInfoTagsCustom",
-          "value": [
-            "testing",
-            "testing testing",
-            "testingtestingtestingtestingtesting"
-          ]
+          "value": ["testing", "testing testing", "testingtestingtestingtestingtesting"]
         },
         {
           "key": "_basicInfoTargetUser",
@@ -69453,13 +69218,7 @@
         },
         {
           "key": "media",
-          "value": [
-            "IM03840978",
-            "IM03840979",
-            "IM03840980",
-            "IM03840981",
-            "IM03840982"
-          ]
+          "value": ["IM03840978", "IM03840979", "IM03840980", "IM03840981", "IM03840982"]
         },
         {
           "key": "smartProductTitle",
@@ -70209,13 +69968,7 @@
       "attributes": [
         {
           "key": "media",
-          "value": [
-            "IM03840973",
-            "IM03840974",
-            "IM03840975",
-            "IM03840976",
-            "IM03840977"
-          ]
+          "value": ["IM03840973", "IM03840974", "IM03840975", "IM03840976", "IM03840977"]
         },
         {
           "key": "smartProductTitle",
@@ -70652,13 +70405,7 @@
       ],
       "skuId": "TR08116581",
       "updatedAt": 1749784443370,
-      "tags": [
-        "ER01121152",
-        "ENRICHED",
-        "ER01121152-SUCCESS",
-        "ER01121153",
-        "ER01121153-SUCCESS"
-      ],
+      "tags": ["ER01121152", "ENRICHED", "ER01121152-SUCCESS", "ER01121153", "ER01121153-SUCCESS"],
       "dataEnrichment": {
         "status": "FINISHED",
         "taskId": "ER01121153",
@@ -71359,11 +71106,7 @@
         },
         {
           "key": "_basicInfoTagsCustom",
-          "value": [
-            "testing",
-            "testing testing",
-            "testingtestingtestingtestingtesting"
-          ]
+          "value": ["testing", "testing testing", "testingtestingtestingtestingtesting"]
         },
         {
           "key": "_basicInfoTargetUser",
@@ -71861,11 +71604,7 @@
         },
         {
           "key": "_basicInfoTagsCustom",
-          "value": [
-            "testing",
-            "testing testing",
-            "testingtestingtestingtestingtesting"
-          ]
+          "value": ["testing", "testing testing", "testingtestingtestingtestingtesting"]
         },
         {
           "key": "_basicInfoTargetUser",
@@ -72577,13 +72316,7 @@
       ],
       "skuId": "TR08115931",
       "updatedAt": 1749784443370,
-      "tags": [
-        "ER01121116",
-        "ER01121116-SUCCESS",
-        "ER01121117",
-        "ENRICHED",
-        "ER01121117-SUCCESS"
-      ],
+      "tags": ["ER01121116", "ER01121116-SUCCESS", "ER01121117", "ENRICHED", "ER01121117-SUCCESS"],
       "imageEnrichment": {
         "status": "TO_REVIEW",
         "taskId": "ER01121116",
@@ -73079,13 +72812,7 @@
       ],
       "skuId": "TR08115930",
       "updatedAt": 1749784443370,
-      "tags": [
-        "ER01121114",
-        "ER01121114-SUCCESS",
-        "ER01121115",
-        "ENRICHED",
-        "ER01121115-SUCCESS"
-      ],
+      "tags": ["ER01121114", "ER01121114-SUCCESS", "ER01121115", "ENRICHED", "ER01121115-SUCCESS"],
       "imageEnrichment": {
         "status": "FINISHED",
         "taskId": "ER01121114",
@@ -73592,13 +73319,7 @@
       ],
       "skuId": "TR08115929",
       "updatedAt": 1749784443370,
-      "tags": [
-        "ER01121112",
-        "ER01121112-SUCCESS",
-        "ER01121113",
-        "ENRICHED",
-        "ER01121113-SUCCESS"
-      ],
+      "tags": ["ER01121112", "ER01121112-SUCCESS", "ER01121113", "ENRICHED", "ER01121113-SUCCESS"],
       "imageEnrichment": {
         "status": "FINISHED",
         "taskId": "ER01121112",
@@ -75828,13 +75549,7 @@
       ],
       "skuId": "TR08115467",
       "updatedAt": 1749784443370,
-      "tags": [
-        "ER01121084",
-        "ENRICHED",
-        "ER01121084-SUCCESS",
-        "ER01121512",
-        "ER01121512-SUCCESS"
-      ],
+      "tags": ["ER01121084", "ENRICHED", "ER01121084-SUCCESS", "ER01121512", "ER01121512-SUCCESS"],
       "dataEnrichment": {
         "status": "FINISHED",
         "taskId": "ER01121084",
@@ -76951,11 +76666,7 @@
         },
         {
           "key": "_basicInfoTagsCustom",
-          "value": [
-            "testing",
-            "testing testing",
-            "testingtestingtestingtestingtesting"
-          ]
+          "value": ["testing", "testing testing", "testingtestingtestingtestingtesting"]
         },
         {
           "key": "_basicInfoTargetUser",
@@ -77438,11 +77149,7 @@
         },
         {
           "key": "_basicInfoTagsCustom",
-          "value": [
-            "testing",
-            "testing testing",
-            "testingtestingtestingtestingtesting"
-          ]
+          "value": ["testing", "testing testing", "testingtestingtestingtestingtesting"]
         },
         {
           "key": "_basicInfoTargetUser",
@@ -77910,11 +77617,7 @@
         },
         {
           "key": "_basicInfoTagsCustom",
-          "value": [
-            "testing",
-            "testing testing",
-            "testingtestingtestingtestingtesting"
-          ]
+          "value": ["testing", "testing testing", "testingtestingtestingtestingtesting"]
         },
         {
           "key": "_basicInfoTargetUser",
@@ -79161,13 +78864,7 @@
       "skuId": "TR08110047",
       "updatedAt": 1749784443370,
       "variantAttributeKeys": ["foodBeverageServingSizeDescription"],
-      "tags": [
-        "ER01121003",
-        "ER01121003-SUCCESS",
-        "ER01121011",
-        "ENRICHED",
-        "ER01121011-SUCCESS"
-      ],
+      "tags": ["ER01121003", "ER01121003-SUCCESS", "ER01121011", "ENRICHED", "ER01121011-SUCCESS"],
       "imageEnrichment": {
         "status": "FINISHED",
         "taskId": "ER01121003",
@@ -80846,13 +80543,7 @@
         },
         {
           "key": "media",
-          "value": [
-            "IM03831557",
-            "IM03831554",
-            "IM03831556",
-            "IM03831558",
-            "IM03831555"
-          ]
+          "value": ["IM03831557", "IM03831554", "IM03831556", "IM03831558", "IM03831555"]
         },
         {
           "key": "barcode",
@@ -83849,13 +83540,7 @@
       ],
       "skuId": "TR08109891",
       "updatedAt": 1749784443370,
-      "tags": [
-        "ER01120923",
-        "ENRICHED",
-        "ER01120923-SUCCESS",
-        "ER01120924",
-        "ER01120924-SUCCESS"
-      ],
+      "tags": ["ER01120923", "ENRICHED", "ER01120923-SUCCESS", "ER01120924", "ER01120924-SUCCESS"],
       "dataEnrichment": {
         "status": "FINISHED",
         "taskId": "ER01120924",
@@ -85924,13 +85609,7 @@
       ],
       "skuId": "TR08109873",
       "updatedAt": 1749784443370,
-      "tags": [
-        "ER01120867",
-        "ENRICHED",
-        "ER01120867-SUCCESS",
-        "ER01120869",
-        "ER01120869-SUCCESS"
-      ],
+      "tags": ["ER01120867", "ENRICHED", "ER01120867-SUCCESS", "ER01120869", "ER01120869-SUCCESS"],
       "dataEnrichment": {
         "status": "FINISHED",
         "taskId": "ER01120869",
@@ -87055,13 +86734,7 @@
         },
         {
           "key": "media",
-          "value": [
-            "IM03831073",
-            "IM03831072",
-            "IM03831074",
-            "IM03831075",
-            "IM03831076"
-          ]
+          "value": ["IM03831073", "IM03831072", "IM03831074", "IM03831075", "IM03831076"]
         },
         {
           "key": "smartProductTitle",
@@ -92318,13 +91991,7 @@
       ],
       "skuId": "TR08105586",
       "updatedAt": 1749784443370,
-      "tags": [
-        "ER01120716",
-        "ER01120716-SUCCESS",
-        "ER01120717",
-        "ENRICHED",
-        "ER01120717-SUCCESS"
-      ],
+      "tags": ["ER01120716", "ER01120716-SUCCESS", "ER01120717", "ENRICHED", "ER01120717-SUCCESS"],
       "dataEnrichment": {
         "taskId": "ER01120717",
         "status": "FINISHED",
@@ -93518,13 +93185,7 @@
       ],
       "skuId": "TR08098114",
       "updatedAt": 1749784443370,
-      "tags": [
-        "ER01120870",
-        "ER01120871",
-        "ER01120870-SUCCESS",
-        "ENRICHED",
-        "ER01120871-SUCCESS"
-      ],
+      "tags": ["ER01120870", "ER01120871", "ER01120870-SUCCESS", "ENRICHED", "ER01120871-SUCCESS"],
       "imageEnrichment": {
         "status": "TO_REVIEW",
         "taskId": "ER01120870",
@@ -94651,13 +94312,7 @@
       ],
       "skuId": "TR08098109",
       "updatedAt": 1749784443370,
-      "tags": [
-        "ER01120666",
-        "ER01120666-SUCCESS",
-        "ER01120673",
-        "ENRICHED",
-        "ER01120673-SUCCESS"
-      ],
+      "tags": ["ER01120666", "ER01120666-SUCCESS", "ER01120673", "ENRICHED", "ER01120673-SUCCESS"],
       "dataEnrichment": {
         "taskId": "ER01120673",
         "status": "FINISHED",
@@ -96011,13 +95666,7 @@
       ],
       "skuId": "TR08093896",
       "updatedAt": 1749784443370,
-      "tags": [
-        "ER01120422",
-        "ENRICHED",
-        "ER01120422-SUCCESS",
-        "ER01120427",
-        "ER01120427-SUCCESS"
-      ],
+      "tags": ["ER01120422", "ENRICHED", "ER01120422-SUCCESS", "ER01120427", "ER01120427-SUCCESS"],
       "supplierSku": "laptop SKU01",
       "channels": ["LAZADA"],
       "imageEnrichment": {
@@ -97318,13 +96967,7 @@
       ],
       "skuId": "TR08093894",
       "updatedAt": 1749784443370,
-      "tags": [
-        "ER01120418",
-        "ENRICHED",
-        "ER01120418-SUCCESS",
-        "ER01120460",
-        "ER01120460-SUCCESS"
-      ],
+      "tags": ["ER01120418", "ENRICHED", "ER01120418-SUCCESS", "ER01120460", "ER01120460-SUCCESS"],
       "variantAttributeKeys": ["_basicInfoFlavor"],
       "imageEnrichment": {
         "taskId": "ER01120460",
@@ -98942,13 +98585,7 @@
       ],
       "skuId": "TR08093888",
       "updatedAt": 1749784443370,
-      "tags": [
-        "ER01120415",
-        "ENRICHED",
-        "ER01120415-SUCCESS",
-        "ER01120461",
-        "ER01120461-SUCCESS"
-      ],
+      "tags": ["ER01120415", "ENRICHED", "ER01120415-SUCCESS", "ER01120461", "ER01120461-SUCCESS"],
       "imageEnrichment": {
         "taskId": "ER01120461",
         "status": "FINISHED",
@@ -102112,13 +101749,7 @@
       ],
       "skuId": "TR08093880",
       "updatedAt": 1749784443370,
-      "tags": [
-        "ER01120400",
-        "ER01120400-SUCCESS",
-        "ER01120401",
-        "ENRICHED",
-        "ER01120401-SUCCESS"
-      ],
+      "tags": ["ER01120400", "ER01120400-SUCCESS", "ER01120401", "ENRICHED", "ER01120401-SUCCESS"],
       "channels": ["LAZADA"],
       "dataEnrichment": {
         "taskId": "ER01120401",
@@ -102602,13 +102233,7 @@
       ],
       "skuId": "TR08093876",
       "updatedAt": 1749784443370,
-      "tags": [
-        "ER01120388",
-        "ENRICHED",
-        "ER01120388-SUCCESS",
-        "ER01120462",
-        "ER01120462-SUCCESS"
-      ],
+      "tags": ["ER01120388", "ENRICHED", "ER01120388-SUCCESS", "ER01120462", "ER01120462-SUCCESS"],
       "imageEnrichment": {
         "taskId": "ER01120462",
         "status": "FINISHED",
@@ -103187,13 +102812,7 @@
       ],
       "skuId": "TR08093875",
       "updatedAt": 1749784443370,
-      "tags": [
-        "ER01120387",
-        "ENRICHED",
-        "ER01120387-SUCCESS",
-        "ER01120462",
-        "ER01120462-SUCCESS"
-      ],
+      "tags": ["ER01120387", "ENRICHED", "ER01120387-SUCCESS", "ER01120462", "ER01120462-SUCCESS"],
       "imageEnrichment": {
         "taskId": "ER01120462",
         "status": "FINISHED",
@@ -103629,13 +103248,7 @@
       ],
       "skuId": "TR08093874",
       "updatedAt": 1749784443370,
-      "tags": [
-        "ER01120386",
-        "ENRICHED",
-        "ER01120386-SUCCESS",
-        "ER01120394",
-        "ER01120394-SUCCESS"
-      ],
+      "tags": ["ER01120386", "ENRICHED", "ER01120386-SUCCESS", "ER01120394", "ER01120394-SUCCESS"],
       "variantAttributeKeys": ["marketingColor"],
       "channels": ["LAZADA"],
       "imageEnrichment": {
@@ -104639,13 +104252,7 @@
       ],
       "skuId": "TR08093871",
       "updatedAt": 1749784443370,
-      "tags": [
-        "ER01120380",
-        "ENRICHED",
-        "ER01120380-SUCCESS",
-        "ER01120466",
-        "ER01120466-SUCCESS"
-      ],
+      "tags": ["ER01120380", "ENRICHED", "ER01120380-SUCCESS", "ER01120466", "ER01120466-SUCCESS"],
       "imageEnrichment": {
         "taskId": "ER01120466",
         "status": "TO_REVIEW",
@@ -106584,13 +106191,7 @@
       ],
       "skuId": "TR08092881",
       "updatedAt": 1749784443370,
-      "tags": [
-        "ER01120115",
-        "ENRICHED",
-        "ER01120115-SUCCESS",
-        "ER01120117",
-        "ER01120117-SUCCESS"
-      ],
+      "tags": ["ER01120115", "ENRICHED", "ER01120115-SUCCESS", "ER01120117", "ER01120117-SUCCESS"],
       "dataEnrichment": {
         "taskId": "ER01120117",
         "status": "FINISHED",
@@ -108873,13 +108474,7 @@
       ],
       "skuId": "TR08092846",
       "updatedAt": 1749784443370,
-      "tags": [
-        "ER01120068",
-        "ER01120069",
-        "ER01120069-SUCCESS",
-        "ENRICHED",
-        "ER01120068-SUCCESS"
-      ],
+      "tags": ["ER01120068", "ER01120069", "ER01120069-SUCCESS", "ENRICHED", "ER01120068-SUCCESS"],
       "dataEnrichment": {
         "taskId": "ER01120068",
         "status": "FINISHED",
@@ -111632,13 +111227,7 @@
       ],
       "skuId": "TR08092085",
       "updatedAt": 1749784443370,
-      "tags": [
-        "ER01120021",
-        "ENRICHED",
-        "ER01120021-SUCCESS",
-        "ER01120026",
-        "ER01120026-SUCCESS"
-      ],
+      "tags": ["ER01120021", "ENRICHED", "ER01120021-SUCCESS", "ER01120026", "ER01120026-SUCCESS"],
       "dataEnrichment": {
         "taskId": "ER01120026",
         "status": "FINISHED",
@@ -114381,11 +113970,7 @@
         },
         {
           "key": "amazonTargetAudience",
-          "value": [
-            "Professional Audience",
-            "Consumer Audience",
-            "Unisex Adult"
-          ]
+          "value": ["Professional Audience", "Consumer Audience", "Unisex Adult"]
         },
         {
           "key": "lazadaProductName",
@@ -115449,13 +115034,7 @@
       ],
       "skuId": "TR08092073",
       "updatedAt": 1749784443370,
-      "tags": [
-        "ER01119997",
-        "ENRICHED",
-        "ER01119997-SUCCESS",
-        "ER01119998",
-        "ER01119998-SUCCESS"
-      ],
+      "tags": ["ER01119997", "ENRICHED", "ER01119997-SUCCESS", "ER01119998", "ER01119998-SUCCESS"],
       "dataEnrichment": {
         "taskId": "ER01119998",
         "status": "FINISHED",
@@ -118018,13 +117597,7 @@
       ],
       "skuId": "TR08092056",
       "updatedAt": 1749784443370,
-      "tags": [
-        "ER01119966",
-        "ENRICHED",
-        "ER01119966-SUCCESS",
-        "ER01119977",
-        "ER01119977-SUCCESS"
-      ],
+      "tags": ["ER01119966", "ENRICHED", "ER01119966-SUCCESS", "ER01119977", "ER01119977-SUCCESS"],
       "dataEnrichment": {
         "taskId": "ER01119977",
         "status": "FINISHED",
@@ -120783,13 +120356,7 @@
       ],
       "skuId": "TR08092045",
       "updatedAt": 1749784443370,
-      "tags": [
-        "ER01119938",
-        "ENRICHED",
-        "ER01119938-SUCCESS",
-        "ER01119939",
-        "ER01119939-SUCCESS"
-      ],
+      "tags": ["ER01119938", "ENRICHED", "ER01119938-SUCCESS", "ER01119939", "ER01119939-SUCCESS"],
       "dataEnrichment": {
         "taskId": "ER01119939",
         "status": "FINISHED",
@@ -121832,13 +121399,7 @@
       ],
       "skuId": "TR08092043",
       "updatedAt": 1749784443370,
-      "tags": [
-        "ER01119935",
-        "ER01119935-SUCCESS",
-        "ER01119936",
-        "ENRICHED",
-        "ER01119936-SUCCESS"
-      ],
+      "tags": ["ER01119935", "ER01119935-SUCCESS", "ER01119936", "ENRICHED", "ER01119936-SUCCESS"],
       "dataEnrichment": {
         "taskId": "ER01119936",
         "status": "FINISHED",
@@ -122388,12 +121949,7 @@
       ],
       "skuId": "TR08092041",
       "updatedAt": 1736996973197,
-      "tags": [
-        "ER01119932",
-        "ER01119932-SUCCESS",
-        "ER01119933",
-        "ER01119933-SUCCESS"
-      ],
+      "tags": ["ER01119932", "ER01119932-SUCCESS", "ER01119933", "ER01119933-SUCCESS"],
       "imageEnrichment": {
         "taskId": "ER01119933",
         "status": "FINISHED",
@@ -122600,12 +122156,7 @@
         },
         {
           "key": "seoKeywords",
-          "value": [
-            "Rice Noodles",
-            "Fresh Chili Flavor",
-            "Akuan",
-            "Spicy Noodles"
-          ]
+          "value": ["Rice Noodles", "Fresh Chili Flavor", "Akuan", "Spicy Noodles"]
         },
         {
           "key": "originCountry",
@@ -123915,13 +123466,7 @@
         },
         {
           "key": "seoKeywords",
-          "value": [
-            "Billabong",
-            "Flannel Shirt",
-            "Long Sleeve",
-            "Cotton Blend",
-            "Casual Wear"
-          ]
+          "value": ["Billabong", "Flannel Shirt", "Long Sleeve", "Cotton Blend", "Casual Wear"]
         },
         {
           "key": "originCountry",
@@ -124725,13 +124270,7 @@
       ],
       "skuId": "TR08092036",
       "updatedAt": 1749784443370,
-      "tags": [
-        "ER01119904",
-        "ENRICHED",
-        "ER01119904-SUCCESS",
-        "ER01119905",
-        "ER01119905-SUCCESS"
-      ],
+      "tags": ["ER01119904", "ENRICHED", "ER01119904-SUCCESS", "ER01119905", "ER01119905-SUCCESS"],
       "dataEnrichment": {
         "taskId": "ER01119905",
         "status": "FINISHED",
@@ -126367,13 +125906,7 @@
       ],
       "skuId": "TR08092026",
       "updatedAt": 1749784443370,
-      "tags": [
-        "ER01119859",
-        "ENRICHED",
-        "ER01119859-SUCCESS",
-        "ER01120027",
-        "ER01120027-SUCCESS"
-      ],
+      "tags": ["ER01119859", "ENRICHED", "ER01119859-SUCCESS", "ER01120027", "ER01120027-SUCCESS"],
       "dataEnrichment": {
         "taskId": "ER01120027",
         "status": "FINISHED",
@@ -127014,13 +126547,7 @@
       ],
       "skuId": "TR08092023",
       "updatedAt": 1749784443370,
-      "tags": [
-        "ER01119852",
-        "ENRICHED",
-        "ER01119852-SUCCESS",
-        "ER01119853",
-        "ER01119853-SUCCESS"
-      ],
+      "tags": ["ER01119852", "ENRICHED", "ER01119852-SUCCESS", "ER01119853", "ER01119853-SUCCESS"],
       "dataEnrichment": {
         "taskId": "ER01119853",
         "status": "FINISHED",
@@ -128532,13 +128059,7 @@
       "skuId": "TR08092018",
       "updatedAt": 1749784443370,
       "variantAttributeKeys": ["foodBeverageFlavor"],
-      "tags": [
-        "ER01119847",
-        "ENRICHED",
-        "ER01119847-SUCCESS",
-        "ER01120379",
-        "ER01120379-SUCCESS"
-      ],
+      "tags": ["ER01119847", "ENRICHED", "ER01119847-SUCCESS", "ER01120379", "ER01120379-SUCCESS"],
       "dataEnrichment": {
         "taskId": "ER01119847",
         "status": "FINISHED",
@@ -130406,13 +129927,7 @@
       ],
       "skuId": "TR08092013",
       "updatedAt": 1749784443370,
-      "tags": [
-        "ER01119826",
-        "ER01119826-SUCCESS",
-        "ER01119827",
-        "ENRICHED",
-        "ER01119827-SUCCESS"
-      ],
+      "tags": ["ER01119826", "ER01119826-SUCCESS", "ER01119827", "ENRICHED", "ER01119827-SUCCESS"],
       "dataEnrichment": {
         "taskId": "ER01119827",
         "status": "FINISHED",
@@ -131450,13 +130965,7 @@
       ],
       "skuId": "TR08092010",
       "updatedAt": 1749784443370,
-      "tags": [
-        "ER01119821",
-        "ENRICHED",
-        "ER01119821-SUCCESS",
-        "ER01119822",
-        "ER01119822-SUCCESS"
-      ],
+      "tags": ["ER01119821", "ENRICHED", "ER01119821-SUCCESS", "ER01119822", "ER01119822-SUCCESS"],
       "dataEnrichment": {
         "taskId": "ER01119822",
         "status": "FINISHED",
@@ -132480,13 +131989,7 @@
       ],
       "skuId": "TR08092008",
       "updatedAt": 1749784443370,
-      "tags": [
-        "ER01119817",
-        "ENRICHED",
-        "ER01119817-SUCCESS",
-        "ER01119818",
-        "ER01119818-SUCCESS"
-      ],
+      "tags": ["ER01119817", "ENRICHED", "ER01119817-SUCCESS", "ER01119818", "ER01119818-SUCCESS"],
       "dataEnrichment": {
         "taskId": "ER01119818",
         "status": "FINISHED",
@@ -133515,13 +133018,7 @@
         },
         {
           "key": "seoKeywords",
-          "value": [
-            "Purple Sweet Potato",
-            "Yummy House",
-            "Dried Sweet Potato",
-            "260g",
-            "Snacks"
-          ]
+          "value": ["Purple Sweet Potato", "Yummy House", "Dried Sweet Potato", "260g", "Snacks"]
         },
         {
           "key": "originCountry",

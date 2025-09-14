@@ -1,11 +1,13 @@
 'use client';
 
-import { Loader2 } from "lucide-react";
-import type { Product } from "../types/product";
-import { AttributeFieldType } from "../enums/attribute";
-import type { InternalQuerySort } from "../types/query-engine/common";
-import { RichTextStyles, VirtualTable } from "./table";
-import { useOptimizedProducts } from "../hooks";
+import { Loader2 } from 'lucide-react';
+
+import { AttributeFieldType } from '../enums/attribute';
+import { useOptimizedProducts } from '../hooks';
+import type { Product } from '../types/product';
+import type { InternalQuerySort } from '../types/query-engine/common';
+
+import { RichTextStyles, VirtualTable } from './table';
 
 interface Props {
   error: string | null;

@@ -27,7 +27,7 @@ export const useVirtualScrolling = ({
   itemHeight,
   containerHeight,
   bufferSize = 5,
-  threshold = 50
+  threshold = 50,
 }: VirtualScrollingConfig): VirtualScrollingResult => {
   const [scrollTop, setScrollTop] = useState(0);
 
@@ -41,7 +41,7 @@ export const useVirtualScrolling = ({
         startIndex: 0,
         endIndex: itemCount,
         offsetY: 0,
-        totalHeight: itemCount * itemHeight
+        totalHeight: itemCount * itemHeight,
       };
     }
 
@@ -53,17 +53,19 @@ export const useVirtualScrolling = ({
       startIndex: startIdx,
       endIndex: endIdx,
       offsetY: startIdx * itemHeight,
-      totalHeight: itemCount * itemHeight
+      totalHeight: itemCount * itemHeight,
     };
   }, [itemCount, itemHeight, containerHeight, scrollTop, bufferSize, isVirtual]);
 
   // Handle scroll events
-  const handleScroll = useCallback((e: React.UIEvent<HTMLDivElement>) => {
-    if (isVirtual) {
-      setScrollTop(e.currentTarget.scrollTop);
-    }
-  }, [isVirtual]);
-
+  const handleScroll = useCallback(
+    (e: React.UIEvent<HTMLDivElement>) => {
+      if (isVirtual) {
+        setScrollTop(e.currentTarget.scrollTop);
+      }
+    },
+    [isVirtual]
+  );
 
   return {
     scrollTop,
@@ -72,6 +74,6 @@ export const useVirtualScrolling = ({
     offsetY,
     totalHeight,
     isVirtual,
-    handleScroll
+    handleScroll,
   };
 };

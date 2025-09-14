@@ -1,16 +1,18 @@
+import { Save, RefreshCw, Zap } from 'lucide-react';
 import React from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Save, RefreshCw, Zap } from "lucide-react";
-import FilterPresets from "../FilterPresets";
-import FilterBuilder from "../FilterBuilder";
-import ColumnSelector from "../ColumnSelector";
-import ErrorBoundary from "../ErrorBoundary";
-import type { FilterPreset } from "../../constants/filterPresets";
-import type { FilterRule } from "../../types/ui";
+
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+
+import type { FilterPreset } from '../../constants/filterPresets';
+import type { FilterRule } from '../../types/ui';
+import ColumnSelector from '../ColumnSelector';
+import ErrorBoundary from '../ErrorBoundary';
+import FilterBuilder from '../FilterBuilder';
+import FilterPresets from '../FilterPresets';
 
 interface Props {
   searchSku: string;
@@ -39,7 +41,7 @@ const ControlsSection: React.FC<Props> = ({
   onToggleColumn,
   onOpenSaveDialog,
   onResetFilters,
-  totalFilters
+  totalFilters,
 }) => {
   return (
     <Card>
@@ -47,21 +49,11 @@ const ControlsSection: React.FC<Props> = ({
         <div className="flex items-center justify-between">
           <CardTitle className="text-lg">Filter Controls</CardTitle>
           <div className="flex items-center gap-2">
-            <Button
-              onClick={onResetFilters}
-              variant="outline"
-              size="sm"
-              className="text-xs"
-            >
+            <Button onClick={onResetFilters} variant="outline" size="sm" className="text-xs">
               <RefreshCw className="h-3 w-3 mr-1" />
               Reset
             </Button>
-            <Button
-              onClick={onOpenSaveDialog}
-              variant="outline"
-              size="sm"
-              className="text-xs"
-            >
+            <Button onClick={onOpenSaveDialog} variant="outline" size="sm" className="text-xs">
               <Save className="h-3 w-3 mr-1" />
               Save Current View
             </Button>
@@ -84,7 +76,7 @@ const ControlsSection: React.FC<Props> = ({
           <Input
             id="search_sku"
             value={searchSku}
-            onChange={(e) => onSearchSkuChange(e.target.value)}
+            onChange={e => onSearchSkuChange(e.target.value)}
             placeholder="Search by SKU..."
           />
         </div>
@@ -99,10 +91,7 @@ const ControlsSection: React.FC<Props> = ({
         </ErrorBoundary>
 
         <ErrorBoundary level="component">
-          <ColumnSelector
-            columns={columns}
-            onToggleColumn={onToggleColumn}
-          />
+          <ColumnSelector columns={columns} onToggleColumn={onToggleColumn} />
         </ErrorBoundary>
       </CardContent>
     </Card>

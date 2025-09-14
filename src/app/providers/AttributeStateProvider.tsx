@@ -2,10 +2,10 @@
 
 /**
  * Attribute State Management Provider
- * 
+ *
  * Manages attribute metadata with caching, search functionality, and consistent
  * state management pattern matching the FilterState approach.
- * 
+ *
  * Provides:
  * - Attribute metadata cache with automatic fetching
  * - Search functionality with pagination and caching
@@ -13,7 +13,16 @@
  * - Consistent reducer-based state management
  */
 
-import React, { createContext, useContext, useReducer, useMemo, useCallback, useRef, useEffect } from 'react';
+import React, {
+  createContext,
+  useContext,
+  useReducer,
+  useMemo,
+  useCallback,
+  useRef,
+  useEffect,
+} from 'react';
+
 import { SupplierAttribute } from '../types/attribute';
 import type { SupplierAttributeQuery } from '../types/query-engine/attribute';
 import { fetchAttributes } from '../utils/api';
@@ -35,12 +44,15 @@ export type AttributeAction =
   | { type: 'UPSERT_ATTRIBUTES'; payload: SupplierAttribute[] }
   | { type: 'SET_LOADING'; payload: { keys: string[]; loading: boolean } }
   | { type: 'CACHE_SEARCH_RESULT'; payload: { key: string; result: AttributeSearchResult } }
-  | { type: 'SET_SEARCH_PROMISE'; payload: { key: string; promise?: Promise<AttributeSearchResult> } };
+  | {
+      type: 'SET_SEARCH_PROMISE';
+      payload: { key: string; promise?: Promise<AttributeSearchResult> };
+    };
 
 // Search Result Type
-export type AttributeSearchResult = { 
-  items: SupplierAttribute[]; 
-  total: number 
+export type AttributeSearchResult = {
+  items: SupplierAttribute[];
+  total: number;
 };
 
 // Initial State
@@ -71,7 +83,7 @@ function attributeReducer(state: AttributeState, action: AttributeAction): Attri
 
     case 'SET_LOADING': {
       const newLoadingKeys = new Set(state.loadingKeys);
-      
+
       for (const key of action.payload.keys) {
         if (action.payload.loading) {
           newLoadingKeys.add(key);
@@ -88,14 +100,14 @@ function attributeReducer(state: AttributeState, action: AttributeAction): Attri
         ...state,
         searchCache: {
           ...state.searchCache,
-          [action.payload.key]: action.payload.result
-        }
+          [action.payload.key]: action.payload.result,
+        },
       };
     }
 
     case 'SET_SEARCH_PROMISE': {
       const newPromises = { ...state.searchPromises };
-      
+
       if (action.payload.promise) {
         newPromises[action.payload.key] = action.payload.promise;
       } else {
@@ -114,18 +126,22 @@ function attributeReducer(state: AttributeState, action: AttributeAction): Attri
 interface AttributeContextType {
   state: AttributeState;
   dispatch: React.Dispatch<AttributeAction>;
-  
+
   // Computed Values
   attributeCount: number;
   isLoading: boolean;
-  
+
   // Convenience Methods
   actions: {
     upsertAttributes: (attributes: SupplierAttribute[]) => void;
     ensureAttributeKeys: (keys: string[]) => Promise<void>;
-    searchAttributes: (query: string, limit?: number, offset?: number) => Promise<AttributeSearchResult>;
+    searchAttributes: (
+      query: string,
+      limit?: number,
+      offset?: number
+    ) => Promise<AttributeSearchResult>;
   };
-  
+
   // Selectors
   getAttributeByKey: (key: string) => SupplierAttribute | undefined;
   getAttributeMap: () => Record<string, SupplierAttribute>;
@@ -164,8 +180,12 @@ export const AttributeStateProvider: React.FC<AttributeStateProviderProps> = ({ 
 
   const ensureAttributeKeys = useCallback(async (keys: string[]): Promise<void> => {
     const currentState = stateRef.current;
-    const missing = keys.filter((k) => k && !currentState.byKey[k] && !currentState.loadingKeys.has(k));
-    if (missing.length === 0) return;
+    const missing = keys.filter(
+      k => k && !currentState.byKey[k] && !currentState.loadingKeys.has(k)
+    );
+    if (missing.length === 0) {
+      return;
+    }
 
     // Mark keys as loading
     dispatch({ type: 'SET_LOADING', payload: { keys: missing, loading: true } });
@@ -183,79 +203,89 @@ export const AttributeStateProvider: React.FC<AttributeStateProviderProps> = ({ 
     }
   }, []); // Remove state dependencies to prevent infinite loops
 
-  const searchAttributes = useCallback(async (q: string, limit = 30, offset = 0): Promise<AttributeSearchResult> => {
-    const trimmed = q.trim();
-    const key = `${trimmed}|${offset}|${limit}`;
-    const currentState = stateRef.current;
+  const searchAttributes = useCallback(
+    async (q: string, limit = 30, offset = 0): Promise<AttributeSearchResult> => {
+      const trimmed = q.trim();
+      const key = `${trimmed}|${offset}|${limit}`;
+      const currentState = stateRef.current;
 
-    // Return cached result if available
-    if (currentState.searchCache[key]) {
-      return currentState.searchCache[key];
-    }
-
-    // Return existing promise if request is in flight
-    if (key in currentState.searchPromises) {
-      return currentState.searchPromises[key];
-    }
-
-    // Create and cache the promise
-    const promise = (async () => {
-      try {
-        let result: AttributeSearchResult;
-
-        if (!trimmed) {
-          const res = await fetchAttributes({ 
-            pagination: { offset, limit }, 
-            sort: { field: "name", order: "ASC" } 
-          });
-          dispatch({ type: 'UPSERT_ATTRIBUTES', payload: res.data });
-          result = { items: res.data, total: res.total };
-        } else {
-          // Perform API-backed search on both name and key
-          const [byName, byKey] = await Promise.all([
-            fetchAttributes({ 
-              filter: { name: { $regex: trimmed } }, 
-              pagination: { offset, limit }, 
-              sort: { field: "name", order: "ASC" } 
-            }),
-            fetchAttributes({ 
-              filter: { key: { $regex: trimmed } }, 
-              pagination: { offset, limit }, 
-              sort: { field: "name", order: "ASC" } 
-            }),
-          ]);
-
-          const map: Record<string, SupplierAttribute> = {};
-          for (const a of byName.data) map[a.key] = a;
-          for (const a of byKey.data) map[a.key] = a;
-          
-          const items = Object.values(map).slice(0, limit);
-          dispatch({ type: 'UPSERT_ATTRIBUTES', payload: items });
-
-          // Best-effort total: union could exceed either total; show the max as a hint
-          const total = Math.max(byName.total, byKey.total);
-          result = { items, total };
-        }
-
-        // Cache the result
-        dispatch({ type: 'CACHE_SEARCH_RESULT', payload: { key, result } });
-        return result;
-      } finally {
-        // Clean up promise cache
-        dispatch({ type: 'SET_SEARCH_PROMISE', payload: { key } });
+      // Return cached result if available
+      if (currentState.searchCache[key]) {
+        return currentState.searchCache[key];
       }
-    })();
 
-    // Cache the promise
-    dispatch({ type: 'SET_SEARCH_PROMISE', payload: { key, promise } });
-    return promise;
-  }, []); // Remove state dependencies to prevent infinite loops
+      // Return existing promise if request is in flight
+      if (key in currentState.searchPromises) {
+        return currentState.searchPromises[key];
+      }
 
-  const actions = useMemo(() => ({
-    upsertAttributes,
-    ensureAttributeKeys,
-    searchAttributes,
-  }), [upsertAttributes, ensureAttributeKeys, searchAttributes]);
+      // Create and cache the promise
+      const promise = (async () => {
+        try {
+          let result: AttributeSearchResult;
+
+          if (!trimmed) {
+            const res = await fetchAttributes({
+              pagination: { offset, limit },
+              sort: { field: 'name', order: 'ASC' },
+            });
+            dispatch({ type: 'UPSERT_ATTRIBUTES', payload: res.data });
+            result = { items: res.data, total: res.total };
+          } else {
+            // Perform API-backed search on both name and key
+            const [byName, byKey] = await Promise.all([
+              fetchAttributes({
+                filter: { name: { $regex: trimmed } },
+                pagination: { offset, limit },
+                sort: { field: 'name', order: 'ASC' },
+              }),
+              fetchAttributes({
+                filter: { key: { $regex: trimmed } },
+                pagination: { offset, limit },
+                sort: { field: 'name', order: 'ASC' },
+              }),
+            ]);
+
+            const map: Record<string, SupplierAttribute> = {};
+            for (const a of byName.data) {
+              map[a.key] = a;
+            }
+            for (const a of byKey.data) {
+              map[a.key] = a;
+            }
+
+            const items = Object.values(map).slice(0, limit);
+            dispatch({ type: 'UPSERT_ATTRIBUTES', payload: items });
+
+            // Best-effort total: union could exceed either total; show the max as a hint
+            const total = Math.max(byName.total, byKey.total);
+            result = { items, total };
+          }
+
+          // Cache the result
+          dispatch({ type: 'CACHE_SEARCH_RESULT', payload: { key, result } });
+          return result;
+        } finally {
+          // Clean up promise cache
+          dispatch({ type: 'SET_SEARCH_PROMISE', payload: { key } });
+        }
+      })();
+
+      // Cache the promise
+      dispatch({ type: 'SET_SEARCH_PROMISE', payload: { key, promise } });
+      return promise;
+    },
+    []
+  ); // Remove state dependencies to prevent infinite loops
+
+  const actions = useMemo(
+    () => ({
+      upsertAttributes,
+      ensureAttributeKeys,
+      searchAttributes,
+    }),
+    [upsertAttributes, ensureAttributeKeys, searchAttributes]
+  );
 
   // Selectors
   const getAttributeByKey = useMemo(() => {
@@ -275,11 +305,7 @@ export const AttributeStateProvider: React.FC<AttributeStateProviderProps> = ({ 
     getAttributeMap,
   };
 
-  return (
-    <AttributeContext.Provider value={contextValue}>
-      {children}
-    </AttributeContext.Provider>
-  );
+  return <AttributeContext.Provider value={contextValue}>{children}</AttributeContext.Provider>;
 };
 
 // Custom Hook

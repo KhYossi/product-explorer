@@ -1,13 +1,15 @@
+import { Loader2 } from 'lucide-react';
 import React from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Loader2 } from "lucide-react";
-import ProductTable from "../ProductTable";
-import PaginationControls from "../PaginationControls";
-import ErrorBoundary from "../ErrorBoundary";
-import type { Product } from "../../types/product";
-import type { InternalQuerySort } from "../../types/query-engine/common";
-import type { AttributeFieldType } from "../../enums/attribute";
+
+import { Badge } from '@/components/ui/badge';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+
+import type { AttributeFieldType } from '../../enums/attribute';
+import type { Product } from '../../types/product';
+import type { InternalQuerySort } from '../../types/query-engine/common';
+import ErrorBoundary from '../ErrorBoundary';
+import PaginationControls from '../PaginationControls';
+import ProductTable from '../ProductTable';
 
 interface Props {
   loading: boolean;
@@ -44,7 +46,7 @@ const ResultsSection: React.FC<Props> = ({
   onPrevPage,
   onNextPage,
   onSetLimit,
-  onGoToPage
+  onGoToPage,
 }) => {
   return (
     <Card>

@@ -13,96 +13,92 @@ export interface ErrorNotificationOptions {
 }
 
 export const useErrorNotification = () => {
-  const notifyError = useCallback((
-    error: Error | string,
-    options: ErrorNotificationOptions = {}
-  ) => {
-    const message = typeof error === 'string' ? error : error.message;
-    const {
-      title = 'Something went wrong',
-      description = message,
-      action,
-      duration = 5000,
-      persistent = false,
-    } = options;
+  const notifyError = useCallback(
+    (error: Error | string, options: ErrorNotificationOptions = {}) => {
+      const message = typeof error === 'string' ? error : error.message;
+      const {
+        title = 'Something went wrong',
+        description = message,
+        action,
+        duration = 5000,
+        persistent = false,
+      } = options;
 
-    const toastOptions: Record<string, unknown> = {
-      description,
-      duration: persistent ? Infinity : duration,
-      action: action ? {
-        label: action.label,
-        onClick: action.onClick,
-      } : undefined,
-    };
+      const toastOptions: Record<string, unknown> = {
+        description,
+        duration: persistent ? Infinity : duration,
+        action: action
+          ? {
+              label: action.label,
+              onClick: action.onClick,
+            }
+          : undefined,
+      };
 
-    return toast.error(title, toastOptions);
-  }, []);
+      return toast.error(title, toastOptions);
+    },
+    []
+  );
 
-  const notifySuccess = useCallback((
-    message: string,
-    options: Omit<ErrorNotificationOptions, 'title'> = {}
-  ) => {
-    const {
-      description,
-      action,
-      duration = 3000,
-    } = options;
+  const notifySuccess = useCallback(
+    (message: string, options: Omit<ErrorNotificationOptions, 'title'> = {}) => {
+      const { description, action, duration = 3000 } = options;
 
-    const toastOptions: Record<string, unknown> = {
-      description,
-      duration,
-      action: action ? {
-        label: action.label,
-        onClick: action.onClick,
-      } : undefined,
-    };
+      const toastOptions: Record<string, unknown> = {
+        description,
+        duration,
+        action: action
+          ? {
+              label: action.label,
+              onClick: action.onClick,
+            }
+          : undefined,
+      };
 
-    return toast.success(message, toastOptions);
-  }, []);
+      return toast.success(message, toastOptions);
+    },
+    []
+  );
 
-  const notifyWarning = useCallback((
-    message: string,
-    options: Omit<ErrorNotificationOptions, 'title'> = {}
-  ) => {
-    const {
-      description,
-      action,
-      duration = 4000,
-    } = options;
+  const notifyWarning = useCallback(
+    (message: string, options: Omit<ErrorNotificationOptions, 'title'> = {}) => {
+      const { description, action, duration = 4000 } = options;
 
-    const toastOptions: Record<string, unknown> = {
-      description,
-      duration,
-      action: action ? {
-        label: action.label,
-        onClick: action.onClick,
-      } : undefined,
-    };
+      const toastOptions: Record<string, unknown> = {
+        description,
+        duration,
+        action: action
+          ? {
+              label: action.label,
+              onClick: action.onClick,
+            }
+          : undefined,
+      };
 
-    return toast.warning(message, toastOptions);
-  }, []);
+      return toast.warning(message, toastOptions);
+    },
+    []
+  );
 
-  const notifyInfo = useCallback((
-    message: string,
-    options: Omit<ErrorNotificationOptions, 'title'> = {}
-  ) => {
-    const {
-      description,
-      action,
-      duration = 3000,
-    } = options;
+  const notifyInfo = useCallback(
+    (message: string, options: Omit<ErrorNotificationOptions, 'title'> = {}) => {
+      const { description, action, duration = 3000 } = options;
 
-    const toastOptions: Record<string, unknown> = {
-      description,
-      duration,
-      action: action ? {
-        label: action.label,
-        onClick: action.onClick,
-      } : undefined,
-    };
+      const toastOptions: Record<string, unknown> = {
+        description,
+        duration,
+        action: action
+          ? {
+              label: action.label,
+              onClick: action.onClick,
+            }
+          : undefined,
+      };
 
-    return toast.info(message, toastOptions);
-  }, []);
+      return toast.info(message, toastOptions);
+    },
+    []
+  );
 
   const dismissAll = useCallback(() => {
     toast.dismiss();
@@ -143,12 +139,15 @@ export const useCommonErrorNotifications = () => {
     });
   }, [notifyError]);
 
-  const notifyValidationError = useCallback((message: string) => {
-    notifyWarning('Invalid input', {
-      description: message,
-      duration: 4000,
-    });
-  }, [notifyWarning]);
+  const notifyValidationError = useCallback(
+    (message: string) => {
+      notifyWarning('Invalid input', {
+        description: message,
+        duration: 4000,
+      });
+    },
+    [notifyWarning]
+  );
 
   const notifyPermissionError = useCallback(() => {
     notifyError('Permission denied', {
