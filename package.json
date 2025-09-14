@@ -20,6 +20,11 @@
     "quality-check": "bash scripts/quality-check.sh",
     "e2e:install": "playwright install",
     "test:e2e": "playwright test",
+    "docker:build": "bash scripts/docker-build.sh",
+    "docker:run": "docker run -p 3000:3000 trustana-product-explorer",
+    "docker:compose": "docker-compose up -d",
+    "docker:compose:prod": "docker-compose --profile production up -d",
+    "docker:stop": "docker-compose down",
     "prepare": "husky"
   },
   "dependencies": {

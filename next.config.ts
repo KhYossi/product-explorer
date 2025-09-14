@@ -8,6 +8,9 @@ const withBundleAnalyzer = bundleAnalyzer({
 const nextConfig: NextConfig = {
   /* config options here */
 
+  // Enable standalone output for Docker optimization
+  output: 'standalone',
+
   // Performance optimizations
   turbopack: {
     rules: {
