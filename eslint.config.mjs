@@ -31,7 +31,7 @@ const eslintConfig = [
       // Code quality
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
       '@typescript-eslint/no-explicit-any': 'warn',
-      '@typescript-eslint/no-non-null-assertion': 'warn',
+      '@typescript-eslint/no-non-null-assertion': 'off', // Allow in query engine for performance
       '@/prefer-const': 'error',
 
       // React best practices
@@ -42,7 +42,7 @@ const eslintConfig = [
       // General code quality
       'prefer-const': 'error',
       'no-var': 'error',
-      'no-console': 'warn',
+      'no-console': 'off', // Allow console statements for development and debugging
       eqeqeq: ['error', 'always'],
       curly: ['error', 'all'],
 
@@ -60,7 +60,7 @@ const eslintConfig = [
       ],
 
       // Performance
-      'react/jsx-no-bind': 'warn',
+      'react/jsx-no-bind': 'off', // Allow inline functions for readability
       'react/jsx-no-lambda': 'off',
     },
   },
