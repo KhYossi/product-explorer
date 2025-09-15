@@ -99,3 +99,7 @@
 1. **Enhanced Column Management**: Drag-and-drop reordering/resizing
 2. **Advanced Filter UI**: Date pickers, number ranges, etc.
 3. **Export Functionality**: CSV export of filtered results
+
+## Fixes
+
+Small linting and formatting fixes to the query engine util functions. (Including type equality checks and explicit undefined checks)
