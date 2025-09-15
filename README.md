@@ -1,116 +1,124 @@
-# Trustana FE Take home assignment (Senior)
+# Trustana Product Explorer
 
-PLEASE READ the following instructions carefully first before proceeding.
+A modern, high-performance web application for exploring, filtering, and managing product data. Built with Next.js 15, React 19, and TypeScript for large product catalogs.
 
-## Instructions
+## Quick Start
 
-1. Clone the repository to your local machine.
-2. A SUBMISSION.md file has been created in the root of the repository. This SUBMISSION.md will be the file where you will describe your solution, issues, assumptions and other information.
-3. If the data / mock apis provided are incorrect, please fix it as you deem fit and include it under the section "Fixes" in your SUBMISSION.md.
-4. If you made any assumptions, please include them under the section "Assumptions" in your SUBMISSION.md.
-5. You can install any additional dependencies you may need, but do explain your decisions in the SUBMISSION.md file.
+### Development
 
-## Introduction
+```bash
+# Install dependencies
+npm install
 
-Trustana is a product data platform that enable retailers to transform and manipulate their product efficiently according to their needs.
+# Start development server
+npm run dev
 
-### Your Task
-
-Your task is to create a web application that allows users to view, search and perform complex filters on product data in a table style format. As a user, I want to quickly filter product attributes, create custom views, manipulate columns, save filters and share them with my team.
-
-You are provided a list of mock apis that you can use to get the data you need. As these are mock apis reading from static files, you can skip Create / Update / Delete operations. **HOWEVER, your frontend architecture must be designed with considerations of a complete CRUD application in mind.**
-
-(For simplicity, these are built into NextJS API router, please assume that they are backend apis)
-
-- /api/products
-- /api/attributes
-
-### API Consumption examples
-
-```ts
-const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000";
-const attributes = await fetch(`${baseUrl}/api/attributes`, {
-  method: "POST",
-  body: JSON.stringify({
-    filter: {
-      name: { $eq: "Color" },
-    },
-  }),
-});
-
-const attributes = await fetch(`${baseUrl}/api/products`, {
-  method: "POST",
-  body: JSON.stringify({
-    filter: {
-      attributes: {
-        netWeightPerUnitValue: {
-          value: {
-            $gt: 10,
-          },
-        },
-      },
-    },
-  }),
-});
+# Open http://localhost:3000
 ```
 
-### Non-negotiables
+### Production Build
 
-1. You must use TypeScript.
-2. You must use React.
-3. You must use Next.js.
-4. You must use the provided mock APIs.
-5. You must use the provided types.
-6. You must use the provided enums.
-7. Implement comprehensive error management
-   - Examples but not limited to: client error boundaries, error logging, etc.
-8. Implement observability and web vitals tracking
-   - Examples but not limited to: Performance metrics, request tracing etc.
-9. Implement appropriate tool chains for codebase maintainability and quality
-   - Examples but not limited to: linting etc.
-10. Implement an E2E test for the filter functionality.
-11. Create Dockerfile for container based deployment.
+```bash
+# Build for production
+npm run build
 
-### Product requirements
+# Start production server
+npm start
+```
 
-- Fast render times (interpret this requirement as you see fit)
-- Shareable filters (interpret this requirement as you see fit)
-- Default products per view: 100
+### Testing
 
-### System constraints
+```bash
+# Install browser dependencies
+npm run e2e:install
 
-- Max attributes per supplier: 1,000
-- Expected products per supplier: 10,000 - 300,000
+# Run E2E tests (requires app running on port 3000)
+npm run test:e2e
+```
 
-### Browser Support:
+### Docker Deployment
 
-- Modern browsers
-- Responsiveness - Desktop
+```bash
+# Build container image
+docker build -t trustana-product-explorer .
 
-### Usage of AI
+# Run container
+docker run -p 3000:3000 trustana-product-explorer
 
-Feel free to use any AI tools to help you with the assignment. However, you will be expected to explain your solution during the followup interview.
+# Or use docker-compose
+docker-compose up -d
+```
 
-## Submission
+### Optimization Strategies
 
-1. Document tool / framework / library decisions and considerations, your overall roadblocks, assumptions, issues and incomplete tasks if any in the submission.md file.
-2. Deployment to a hosted service provider is optional but greatly appreciated.
-3. Submit your repository link + the deployed link (If any)
+- **Lazy Loading**: Attributes loaded on-demand via search queries
+- **Debounced Input**: Prevents excessive API calls during user interaction
+- **Virtual Scrolling**: Available for large datasets (currently using pagination)
+- **Bundle Optimization**: Tree-shaking and code splitting for minimal load times
 
-## FAQ
+### Data Flow
 
-1. Why are there weird fields present in the mock JSON but are not present in the types?
+1. **User Interaction** - Filter state updates in providers
+2. **State Changes** - URL synchronization for shareability
+3. **API Queries** - React Query with intelligent caching
+4. **Results Rendering** - Optimized table with virtual capabilities
 
-   - To simplify the assignment, we have removed some fields that are not relevant to the task, only focus on the fields that are present in the types provided.
+### Key Components
 
-2. I think I found some issues with the mock data / apis provided.
+- **FilterBuilder**: Dynamic filter rule creation with type-aware inputs
+- **ProductTable**: High-performance table with sorting and column management
+- **AttributeSearch**: Lazy-loaded attribute discovery with pagination
+- **SavedViews**: Local storage-based view persistence
+- **ErrorBoundaries**: Graceful error handling throughout the application
 
-   - Please fix the issues to the best of your ability and include it under the section "Fixes" in your SUBMISSION.md.
+### API Integration
 
-3. I have some questions related to the user experience and the UI.
+- **POST /api/products**: Query products with complex filters and pagination
+- **POST /api/attributes**: Search and retrieve attribute metadata
+- **GET /api/health**: Container health monitoring endpoint
 
-   - If you cannot get answers to your questions in time, please state your assumptions, continue with the assignment and include it under the section "Assumptions" in your SUBMISSION.md.
+### Quality Assurance
 
-4. Can I design the UI however I want? Can I include any additional features?
-   - Yes, go crazy, go wild, we love surprises.
+```bash
+# Run all quality checks
+npm run quality
 
+# Individual checks
+npm run type-check    # TypeScript compilation
+npm run lint         # ESLint analysis
+npm run format:check # Prettier formatting
+```
+
+## Container Deployment
+
+### Docker Features
+
+- **Multi-stage build** for optimal image size
+- **Non-root user** execution for security
+- **Health checks** for container monitoring
+- **Next.js standalone** output for production efficiency
+
+### Production Deployment
+
+```bash
+# Production with nginx reverse proxy
+docker-compose --profile production up -d
+
+# Health check endpoint
+curl http://localhost:3000/api/health
+```
+
+## Monitoring & Observability
+
+### Built-in Metrics
+
+- **Core Web Vitals**: FCP, LCP, CLS tracking
+- **Performance Monitoring**: Long task detection and measurement
+- **Error Tracking**: Automatic error logging and reporting
+- **Request Tracing**: API call monitoring and optimization
+
+### Health Monitoring
+
+- Container health checks via `/api/health` endpoint
+- Uptime tracking and environment status
+- Process monitoring and resource usage
